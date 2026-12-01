@@ -641,6 +641,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] CI-005 - Rename the deploy workflow to build-push-deploy.yml, two explicit jobs (Build & push, Deploy), no functional change
 - [x] CI-006 - Run one deploy at a time (concurrency group), so close merges no longer remove each other's containers
 - [x] CHORE-015 - Update the frontend toolchain: TypeScript 6.0, Vite 8, Vue Router 5, @eslint/js 10, drop the esbuild override
+- [x] CHORE-016 - Hold leaflet.markercluster majors in Dependabot (2.0 types target Leaflet 2, still beta)
 
 ## Section 11 - Localization
 

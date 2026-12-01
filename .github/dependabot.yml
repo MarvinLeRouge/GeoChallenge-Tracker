@@ -24,6 +24,9 @@ updates:
       # Node types follow the Node runtime major (Dockerfiles, CI node-version)
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # leaflet.markercluster 2 ships types written for Leaflet 2 (still beta), they break on 1.9; upgrade both together
+      - dependency-name: "leaflet.markercluster"
+        update-types: ["version-update:semver-major"]
     groups:
       # vitest and its plugins must move together, majors included
       vitest:
