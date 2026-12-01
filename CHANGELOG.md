@@ -233,6 +233,7 @@ To regenerate locally, run `npm run changelog`.
 - *(deps-dev)* Bump vitest from 5.1.1 to 5.1.2 in the vitest group
 - *(deps)* Bump the minor-and-patch group in /backend with 5 updates
 - *(deps)* Bump the minor-and-patch group across 1 directory with 14 updates
+- *(deps)* Bump lxml in /backend in the minor-and-patch group
 
 ### 🚜 Refactor
 
