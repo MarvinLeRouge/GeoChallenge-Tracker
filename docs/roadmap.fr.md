@@ -642,6 +642,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] CI-005 - Renommer le workflow de déploiement en build-push-deploy.yml, deux jobs explicites (Build & push, Deploy), sans changement fonctionnel
 - [x] CI-006 - Un seul déploiement à la fois (groupe concurrency), pour que deux merges rapprochés ne suppriment plus les conteneurs l'un de l'autre
 - [x] CHORE-015 - Mettre à jour l'outillage frontend : TypeScript 6.0, Vite 8, Vue Router 5, @eslint/js 10, retirer l'override esbuild
+- [x] CHORE-016 - Bloquer les versions majeures de leaflet.markercluster dans Dependabot (les types de la 2.0 visent Leaflet 2, encore en bêta)
 
 ## Section 11 - Localisation
 
