@@ -400,6 +400,7 @@ To regenerate locally, run `npm run changelog`.
 - *(roadmap)* Add the maintenance backlog found during the python homogenization
 - *(adr)* Plan the migration from motor to the pymongo async api
 - Sync docs with the maintenance and localization work
+- *(readme)* Add the engineering-radar quality badge (DOCS-001)
 
 ### 🎨 Styling
 
