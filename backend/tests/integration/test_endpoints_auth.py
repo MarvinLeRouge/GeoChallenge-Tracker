@@ -11,6 +11,7 @@ Ces tests vérifient :
 - Que le refresh token fonctionne correctement
 """
 
+import asyncio
 import datetime as dt
 
 import jwt
@@ -18,6 +19,7 @@ import pytest
 from bson import ObjectId
 
 from app.api.routes.auth import hash_verification_code
+from app.core.rate_limit import limiter
 from app.core.security import create_refresh_token, hash_password
 from app.core.settings import get_settings
 from app.core.token_revocation import revoke_refresh_token
@@ -457,3 +459,183 @@ class TestAuthLogout:
 
         assert response.status_code == 200
         assert response.json()["message"] == "Logged out"
+
+
+# =============================================================================
+# TAG: AUTH - Password reset
+# =============================================================================
+
+
+def _naive_utc_now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC).replace(tzinfo=None)
+
+
+async def _insert_reset_user(test_db, *, token: str | None = None, expires_in_hours: float = 1):
+    import uuid
+
+    unique_id = str(uuid.uuid4())[:8]
+    doc = {
+        "username": f"resetuser_{unique_id}",
+        "email": f"reset_{unique_id}@example.com",
+        "password_hash": hash_password("OldPass123!"),
+        "is_verified": True,
+        "is_active": True,
+        "role": "user",
+        "created_at": _naive_utc_now(),
+    }
+    if token is not None:
+        doc["reset_token"] = hash_verification_code(token)
+        doc["reset_token_expires_at"] = _naive_utc_now() + dt.timedelta(hours=expires_in_hours)
+    result = await test_db.users.insert_one(doc)
+    return result.inserted_id, doc
+
+
+class TestAuthPasswordReset:
+    """Password reset: request by email, one-time token, new password."""
+
+    @pytest.fixture(autouse=True)
+    def _reset_rate_limits(self):
+        limiter.reset()
+
+    @pytest.mark.asyncio
+    async def test_forgot_password_sends_a_link_and_stores_only_the_hash(
+        self, client, test_db, mock_send_password_reset_email
+    ):
+        user_id, doc = await _insert_reset_user(test_db)
+
+        response = await client.post("/auth/forgot-password", json={"email": doc["email"].upper()})
+
+        assert response.status_code == 200
+        mock_send_password_reset_email.assert_awaited_once()
+        sent_token = mock_send_password_reset_email.await_args.kwargs["token"]
+        stored = await test_db.users.find_one({"_id": user_id})
+        assert stored["reset_token"] == hash_verification_code(sent_token)
+        assert stored["reset_token"] != sent_token
+        assert stored["reset_token_expires_at"] > _naive_utc_now() + dt.timedelta(minutes=55)
+
+    @pytest.mark.asyncio
+    async def test_forgot_password_does_not_reveal_unknown_accounts(
+        self, client, test_db, mock_send_password_reset_email
+    ):
+        _, doc = await _insert_reset_user(test_db)
+        known = await client.post("/auth/forgot-password", json={"email": doc["email"]})
+        unknown = await client.post(
+            "/auth/forgot-password", json={"email": "nobody_reset@example.com"}
+        )
+
+        assert unknown.status_code == known.status_code == 200
+        assert unknown.json() == known.json()
+        assert mock_send_password_reset_email.await_count == 1
+
+    @pytest.mark.asyncio
+    async def test_forgot_password_ignores_inactive_accounts(
+        self, client, test_db, mock_send_password_reset_email
+    ):
+        user_id, doc = await _insert_reset_user(test_db)
+        await test_db.users.update_one({"_id": user_id}, {"$set": {"is_active": False}})
+
+        response = await client.post("/auth/forgot-password", json={"email": doc["email"]})
+
+        assert response.status_code == 200
+        mock_send_password_reset_email.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_reset_password_sets_the_new_password_once(self, client, test_db):
+        user_id, doc = await _insert_reset_user(test_db, token="reset-token-ok")
+
+        response = await client.post(
+            "/auth/reset-password",
+            json={"token": "reset-token-ok", "new_password": "NewPass456!"},
+        )
+
+        assert response.status_code == 200
+        stored = await test_db.users.find_one({"_id": user_id})
+        assert "reset_token" not in stored
+        assert "reset_token_expires_at" not in stored
+        assert stored["password_changed_at"] is not None
+        login = await client.post(
+            "/auth/login", data={"username": doc["username"], "password": "NewPass456!"}
+        )
+        assert login.status_code == 200
+        reused = await client.post(
+            "/auth/reset-password",
+            json={"token": "reset-token-ok", "new_password": "Other789!"},
+        )
+        assert reused.status_code == 400
+        assert reused.json()["error"]["code"] == "RESET_TOKEN_INVALID"
+
+    @pytest.mark.asyncio
+    async def test_reset_password_rejects_an_expired_token(self, client, test_db):
+        await _insert_reset_user(test_db, token="reset-token-old", expires_in_hours=-1)
+
+        response = await client.post(
+            "/auth/reset-password",
+            json={"token": "reset-token-old", "new_password": "NewPass456!"},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["error"]["code"] == "RESET_TOKEN_INVALID"
+
+    @pytest.mark.asyncio
+    async def test_reset_password_rejects_an_unknown_token(self, client):
+        response = await client.post(
+            "/auth/reset-password",
+            json={"token": "no-such-token", "new_password": "NewPass456!"},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["error"]["code"] == "RESET_TOKEN_INVALID"
+
+    @pytest.mark.asyncio
+    async def test_reset_password_enforces_the_password_policy(self, client, test_db):
+        user_id, _ = await _insert_reset_user(test_db, token="reset-token-weak")
+
+        response = await client.post(
+            "/auth/reset-password",
+            json={"token": "reset-token-weak", "new_password": "weakpassword"},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["error"]["code"].startswith("PASSWORD_")
+        stored = await test_db.users.find_one({"_id": user_id})
+        assert stored["reset_token"] == hash_verification_code("reset-token-weak")
+
+    @pytest.mark.asyncio
+    async def test_reset_password_logs_out_existing_sessions(self, client, test_db):
+        user_id, _ = await _insert_reset_user(test_db, token="reset-token-sessions")
+        old_refresh = create_refresh_token(
+            data={"sub": str(user_id)},
+            # Issued before the reset: iat strictly earlier than password_changed_at.
+            expires_delta=dt.timedelta(days=7),
+        )
+        # JWT iat has a one-second resolution: make the reset land in a later second.
+        await asyncio.sleep(1.1)
+
+        reset = await client.post(
+            "/auth/reset-password",
+            json={"token": "reset-token-sessions", "new_password": "NewPass456!"},
+        )
+        assert reset.status_code == 200
+
+        client.cookies.set("refresh_token", old_refresh, path="/auth")
+        response = await client.post("/auth/refresh")
+
+        assert response.status_code == 401
+        assert response.json()["error"]["code"] == "INVALID_REFRESH_TOKEN"
+
+    @pytest.mark.asyncio
+    async def test_refresh_still_works_for_a_token_issued_after_the_reset(self, client, test_db):
+        user_id, doc = await _insert_reset_user(test_db, token="reset-token-after")
+        reset = await client.post(
+            "/auth/reset-password",
+            json={"token": "reset-token-after", "new_password": "NewPass456!"},
+        )
+        assert reset.status_code == 200
+
+        login = await client.post(
+            "/auth/login", data={"username": doc["username"], "password": "NewPass456!"}
+        )
+        assert login.status_code == 200
+        response = await client.post("/auth/refresh")
+
+        assert response.status_code == 200

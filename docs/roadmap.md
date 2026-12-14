@@ -82,7 +82,7 @@
 |--------|---------|-------|-----------|
 | My challenges | Sync UserChallenges | 🔧 BACKLOG | `my_challenges.py:46` |
 | My challenges | Batch PATCH challenges | 🔧 BACKLOG | `my_challenges.py:109` |
-| Auth | Reset password | ❌ Route missing | - |
+| Auth | Reset password | ✅ Done (FEAT-005) | `auth.py` |
 | Cache search | Search by filter (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
 | Progress | Progress page (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
 | Targets | Per-challenge targets page (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
@@ -91,7 +91,9 @@
 
 ## Epic 1: Authentication & user accounts
 
-### 1.1 Password reset ❌ 🔴 `M`
+### 1.1 Password reset ✅ 🔴 `M`
+
+**Done (FEAT-005):** routes, one-time hashed token (1 hour), forgot/reset pages, and refresh tokens issued before the reset are refused (`users.password_changed_at`).
 
 **Context:** Email verification is in place, but no password reset route exists. A user who forgets their password cannot recover their account.
 
@@ -263,7 +265,9 @@
 
 ## Epic 5: Notifications & communication
 
-### 5.1 Password reset email ❌ 🔴 `S`
+### 5.1 Password reset email ✅ 🔴 `S`
+
+**Done (FEAT-005):** `send_password_reset_email` in `app/core/email.py`.
 
 Depends on [1.1](#11-password-reset--🔴-m). Email template to create in the existing email service.
 
@@ -548,7 +552,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 
 | # | Feature | Epic | Size |
 |---|---------|------|------|
-| 1 | Password reset | 1.1 | M |
+| 1 | ~~Password reset~~ ✅ | 1.1 | M |
 | 2 | Asynchronous GPX import | 2.1 | XL |
 | 3 | Progress page (frontend) | 3.1 | L |
 | 4 | Targets page (frontend) (🔧 global view done, per-challenge view remaining) | 3.2 | L |
@@ -657,3 +661,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 
 - [x] FEAT-003 - Report unhandled backend and frontend errors to Sentry (stack traces only, frontend events relayed through the backend), and log the traceback of every 500
 - [x] FEAT-004 - Write backend logs as JSON lines on stderr (structlog), one line per request without query string, in place of the uvicorn access log
+
+## Section 14 - Accounts
+
+- [x] FEAT-005 - Password reset: emailed one-time link (hashed token, 1 hour), forgot and reset password pages, sessions issued before the reset can no longer be refreshed

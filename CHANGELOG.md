@@ -81,6 +81,7 @@ To regenerate locally, run `npm run changelog`.
 - *(observability)* Report unhandled errors to sentry
 - *(observability)* Relay frontend events through the backend and harden scrubbing
 - *(observability)* Write backend logs as structured JSON lines
+- *(auth)* Add password reset with emailed one-time link (FEAT-005)
 
 ### 🐛 Bug Fixes
 

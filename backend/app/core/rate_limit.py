@@ -13,6 +13,8 @@ limiter = Limiter(key_func=get_remote_address, headers_enabled=True)
 LOGIN_RATE_LIMIT = "10/minute"
 REGISTER_RATE_LIMIT = "5/minute"
 RESEND_VERIFICATION_RATE_LIMIT = "3/minute"
+FORGOT_PASSWORD_RATE_LIMIT = "3/minute"
+RESET_PASSWORD_RATE_LIMIT = "10/minute"
 
 F = TypeVar("F", bound=Callable)
 

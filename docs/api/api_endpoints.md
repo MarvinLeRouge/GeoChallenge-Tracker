@@ -69,6 +69,18 @@ Every error uses the same envelope:
 - **Body**: `{ "identifier": "string" }` (username or email)
 - **Response**: generic message, identical whether the account exists or not
 
+### Request a password reset
+- **URL**: `POST /auth/forgot-password`
+- **Description**: Emails a one-time reset link (valid 1 hour) if an active account uses this email; a new request replaces the previous link. Rate limited (3/minute per IP)
+- **Body**: `{ "email": "string" }`
+- **Response**: generic message, identical whether the account exists or not
+
+### Reset the password
+- **URL**: `POST /auth/reset-password`
+- **Description**: Sets a new password from the emailed token. The token is single use; refresh tokens issued before the reset stop working
+- **Body**: `{ "token": "string", "new_password": "string" }`
+- **Response**: `{ "message": "Password updated" }`; 400 `RESET_TOKEN_INVALID` (unknown, expired or used token) or `PASSWORD_*` (password policy)
+
 ## Cache management (`/caches`)
 
 ### GPX import

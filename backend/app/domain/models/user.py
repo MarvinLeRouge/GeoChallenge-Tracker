@@ -91,6 +91,9 @@ class User(MongoBaseModel, UserBase):
         challenges (list[PyObjectId]): Associated UserChallenges.
         verification_code (str | None): Email verification code.
         verification_expires_at (datetime | None): Code expiration.
+        reset_token (str | None): SHA-256 hash of the pending password reset token.
+        reset_token_expires_at (datetime | None): Reset token expiration (1 hour).
+        password_changed_at (datetime | None): Last password reset; older refresh tokens are refused.
         location (UserLocation | None): Last known location.
         created_at (datetime): Creation time (local).
         updated_at (datetime | None): Last update.
@@ -99,6 +102,9 @@ class User(MongoBaseModel, UserBase):
     challenges: list[PyObjectId] = Field(default_factory=list)
     verification_code: str | None = None
     verification_expires_at: dt.datetime | None = None
+    reset_token: str | None = None
+    reset_token_expires_at: dt.datetime | None = None
+    password_changed_at: dt.datetime | None = None
     location: UserLocation | None = None
 
     created_at: dt.datetime = Field(default_factory=lambda: now())
@@ -223,3 +229,25 @@ class ResendVerificationRequest(BaseModel):
     """
 
     identifier: str  # email or username
+
+
+class ForgotPasswordRequest(BaseModel):
+    """Password reset request input.
+
+    Attributes:
+        email (EmailStr): Email address of the account.
+    """
+
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    """Password reset input.
+
+    Attributes:
+        token (str): One-time token received by email.
+        new_password (str): New password, 8 to PASSWORD_MAX_LENGTH characters.
+    """
+
+    token: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=8, max_length=PASSWORD_MAX_LENGTH)

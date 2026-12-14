@@ -91,6 +91,14 @@ describe("beforeEach navigation guard", () => {
     expect(result).toBeUndefined();
   });
 
+  it.each([
+    ["auth/forgot-password", "/forgot-password"],
+    ["auth/reset-password", "/reset-password"],
+  ])("allows unauthenticated access to %s", async (name, path) => {
+    const result = await capturedBefore.fn!(makeRoute(name, path));
+    expect(result).toBeUndefined();
+  });
+
   it("allows unauthenticated access to legal", async () => {
     const result = await capturedBefore.fn!(makeRoute("legal", "/legal"));
     expect(result).toBeUndefined();

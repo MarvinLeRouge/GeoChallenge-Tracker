@@ -21,6 +21,18 @@ const authRoutes = [
     component: () => import("@/pages/auth/VerifyEmail.vue"),
     meta: { title: "Vérification e-mail" },
   },
+  {
+    path: "/forgot-password",
+    name: "auth/forgot-password",
+    component: () => import("@/pages/auth/ForgotPassword.vue"),
+    meta: { title: "Mot de passe oublié" },
+  },
+  {
+    path: "/reset-password",
+    name: "auth/reset-password",
+    component: () => import("@/pages/auth/ResetPassword.vue"),
+    meta: { title: "Nouveau mot de passe" },
+  },
 ];
 
 // Caches
@@ -203,6 +215,8 @@ const PUBLIC_NAMES = new Set([
   "auth/register",
   "auth/verify-email",
   "auth/resend-verification",
+  "auth/forgot-password",
+  "auth/reset-password",
 ]);
 const PUBLIC_PREFIXES = ["/help"];
 

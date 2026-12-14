@@ -346,7 +346,7 @@ curl http://gc-tracker.marvinlerouge.local/api/version
 Synthèse par priorité issue de la roadmap complète (voir [`docs/roadmap.fr.md`](docs/roadmap.fr.md) pour le détail, le contexte et les notes d'implémentation de chaque point).
 
 ### 🔴 Critique
-- Reset de mot de passe (aucune route `/auth/forgot-password` / `/auth/reset-password` n'existe encore)
+- ✅ Reset de mot de passe (`/auth/forgot-password`, `/auth/reset-password`, FEAT-005)
 - Import GPX asynchrone (Celery + Redis, l'import actuel est synchrone et peut timeout sur les gros fichiers)
 - Page Progression (frontend) : API prête, page encore un placeholder
 - Page Targets (frontend) : la vue globale `/my/targets` est livrée, seule la vue par challenge reste un placeholder

@@ -91,4 +91,12 @@ describe("Login", () => {
 
     expect(mockClearError).toHaveBeenCalled();
   });
+
+  it("links to the forgot password page", () => {
+    const wrapper = mount(Login, {
+      global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+    });
+
+    expect(wrapper.text()).toContain("Mot de passe oublié ?");
+  });
 });

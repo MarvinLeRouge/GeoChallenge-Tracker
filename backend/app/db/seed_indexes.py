@@ -318,6 +318,12 @@ async def ensure_indexes() -> None:
         name="idx_users_verification_expires",
         partial={"verification_expires_at": {"$type": "date"}},
     )
+    await ensure_index(
+        "users",
+        [("reset_token", ASCENDING)],
+        name="idx_users_reset_token",
+        partial={"reset_token": {"$type": "string"}},
+    )
     await ensure_index("users", [("location", "2dsphere")], name="geo_user_location_2dsphere")
 
     # ---------- countries ----------
