@@ -666,3 +666,4 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 ## Section 14 - Comptes
 
 - [x] FEAT-005 - Reset de mot de passe : lien à usage unique envoyé par email (token haché, 1 heure), pages mot de passe oublié et nouveau mot de passe, les sessions émises avant le reset ne peuvent plus être rafraîchies
+- [x] FIX-015 - Placer les liens "demander un nouveau lien" et "retour à la connexion" des pages de reset sur leur propre ligne (le lien de la page de reset se coupait à côté du bouton)

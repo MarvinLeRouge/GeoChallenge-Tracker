@@ -68,7 +68,7 @@
 
     <RouterLink
       :to="{ name: 'auth/forgot-password' }"
-      class="text-sm underline"
+      class="block text-sm underline"
     >
       Demander un nouveau lien
     </RouterLink>
