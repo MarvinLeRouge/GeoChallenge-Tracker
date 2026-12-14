@@ -44,7 +44,7 @@
       </template>
     </p>
 
-    <RouterLink :to="{ name: 'auth/login' }" class="text-sm underline">
+    <RouterLink :to="{ name: 'auth/login' }" class="block text-sm underline">
       Retour à la connexion
     </RouterLink>
   </form>

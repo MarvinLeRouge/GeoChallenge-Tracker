@@ -665,3 +665,4 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 ## Section 14 - Accounts
 
 - [x] FEAT-005 - Password reset: emailed one-time link (hashed token, 1 hour), forgot and reset password pages, sessions issued before the reset can no longer be refreshed
+- [x] FIX-015 - Put the "request a new link" and "back to login" links of the password reset pages on their own line (the reset page link wrapped next to the button)
