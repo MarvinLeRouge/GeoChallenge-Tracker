@@ -346,7 +346,7 @@ curl http://gc-tracker.marvinlerouge.local/api/version
 Priority synthesis from the full roadmap (see [`docs/roadmap.md`](docs/roadmap.md) for details, context, and implementation notes per item).
 
 ### 🔴 Critical
-- Password reset flow (no `/auth/forgot-password` / `/auth/reset-password` routes exist yet)
+- ✅ Password reset flow (`/auth/forgot-password`, `/auth/reset-password`, FEAT-005)
 - Asynchronous GPX import (Celery + Redis, current import is synchronous and can time out on large files)
 - Progress page (frontend): API ready, page still a placeholder
 - Targets page (frontend): the global `/my/targets` view has shipped, only the per-challenge view is still a placeholder

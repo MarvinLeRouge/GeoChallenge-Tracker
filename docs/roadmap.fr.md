@@ -82,7 +82,7 @@
 |---------|----------------|------|-----------|
 | My challenges | Sync UserChallenges | 🔧 BACKLOG | `my_challenges.py:46` |
 | My challenges | Batch PATCH challenges | 🔧 BACKLOG | `my_challenges.py:109` |
-| Auth | Reset password | ❌ Route absente | - |
+| Auth | Reset password | ✅ Fait (FEAT-005) | `auth.py` |
 | Recherche caches | Recherche par filtre (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
 | Progress | Page progression (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
 | Targets | Page targets par challenge (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
@@ -91,7 +91,9 @@
 
 ## Épic 1 : Authentification & comptes utilisateurs
 
-### 1.1 Reset de mot de passe ❌ 🔴 `M`
+### 1.1 Reset de mot de passe ✅ 🔴 `M`
+
+**Fait (FEAT-005) :** routes, token haché à usage unique (1 heure), pages mot de passe oublié et nouveau mot de passe, et les refresh tokens émis avant le reset sont refusés (`users.password_changed_at`).
 
 **Contexte :** L'email de vérification est en place, mais il n'existe aucune route de reset de mot de passe. Un utilisateur qui oublie son mot de passe ne peut pas récupérer son compte.
 
@@ -263,7 +265,9 @@
 
 ## Épic 5 : Notifications & communication
 
-### 5.1 Email de reset de mot de passe ❌ 🔴 `S`
+### 5.1 Email de reset de mot de passe ✅ 🔴 `S`
+
+**Fait (FEAT-005) :** `send_password_reset_email` dans `app/core/email.py`.
 
 Dépend de [1.1](#11-reset-de-mot-de-passe--🔴-m). Template email à créer dans le service email existant.
 
@@ -549,7 +553,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 
 | # | Fonctionnalité | Épic | Taille |
 |---|----------------|------|--------|
-| 1 | Reset de mot de passe | 1.1 | M |
+| 1 | ~~Reset de mot de passe~~ ✅ | 1.1 | M |
 | 2 | Import GPX asynchrone | 2.1 | XL |
 | 3 | Page Progression (frontend) | 3.1 | L |
 | 4 | Page Targets (frontend) (🔧 vue globale faite, vue par challenge restante) | 3.2 | L |
@@ -658,3 +662,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 
 - [x] FEAT-003 - Remonter à Sentry les erreurs non gérées du backend et du frontend (stack traces uniquement, events frontend relayés par le backend), et logger la traceback de chaque 500
 - [x] FEAT-004 - Écrire les logs backend en lignes JSON sur stderr (structlog), une ligne par requête sans query string, à la place de l'access log d'uvicorn
+
+## Section 14 - Comptes
+
+- [x] FEAT-005 - Reset de mot de passe : lien à usage unique envoyé par email (token haché, 1 heure), pages mot de passe oublié et nouveau mot de passe, les sessions émises avant le reset ne peuvent plus être rafraîchies

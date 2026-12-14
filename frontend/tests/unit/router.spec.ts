@@ -91,6 +91,14 @@ describe("beforeEach navigation guard", () => {
     expect(result).toBeUndefined();
   });
 
+  it.each([
+    ["auth/forgot-password", "/forgot-password"],
+    ["auth/reset-password", "/reset-password"],
+  ])("allows unauthenticated access to %s", async (name, path) => {
+    const result = await capturedBefore.fn!(makeRoute(name, path));
+    expect(result).toBeUndefined();
+  });
+
   it("allows unauthenticated access to legal", async () => {
     const result = await capturedBefore.fn!(makeRoute("legal", "/legal"));
     expect(result).toBeUndefined();
@@ -197,4 +205,52 @@ describe("routes configuration", () => {
     expect(route?.name).toBe("caches/zones-explorer");
     expect(route?.component?.toString()).toContain("ZonesExplorer.vue");
   });
+});
+
+describe("authenticated user on public pages", () => {
+  it.each([
+    ["auth/login", "/login", { path: "/" }],
+    ["auth/register", "/register", { path: "/" }],
+    ["auth/reset-password", "/reset-password", undefined],
+  ])("on %s returns %o", async (name, path, expected) => {
+    mockAuthState.isAuthenticated = true;
+    const result = await capturedBefore.fn!(makeRoute(name, path));
+    expect(result).toEqual(expected);
+  });
+});
+
+describe("unnamed routes", () => {
+  it("are public under a public prefix", async () => {
+    const route = { ...makeRoute("", "/help/start"), name: undefined };
+    expect(await capturedBefore.fn!(route)).toBeUndefined();
+  });
+
+  it("redirect to login elsewhere when signed out", async () => {
+    const route = { ...makeRoute("", "/somewhere"), name: undefined };
+    expect(await capturedBefore.fn!(route)).toEqual({
+      name: "auth/login",
+      query: { redirect: "/somewhere" },
+    });
+  });
+});
+
+describe("route table", () => {
+  type RouteRecord = {
+    name: string;
+    path: string;
+    component: () => Promise<{ default: unknown }>;
+  };
+  const routes = () => capturedRoutes.routes as RouteRecord[];
+
+  it("gives every route a unique name", () => {
+    const names = routes().map((r) => r.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("lazy-loads a component module for every route", async () => {
+    const loaded = await Promise.all(routes().map((r) => r.component()));
+    for (const [i, mod] of loaded.entries()) {
+      expect(mod.default, routes()[i].path).toBeTruthy();
+    }
+  }, 30_000);
 });

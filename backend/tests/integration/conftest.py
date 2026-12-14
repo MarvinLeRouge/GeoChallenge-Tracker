@@ -280,3 +280,12 @@ def mock_send_verification_email():
     with patch("app.api.routes.auth.send_verification_email", new_callable=AsyncMock) as mock_send:
         mock_send.return_value = None
         yield mock_send
+
+
+@pytest.fixture(autouse=True)
+def mock_send_password_reset_email():
+    with patch(
+        "app.api.routes.auth.send_password_reset_email", new_callable=AsyncMock
+    ) as mock_send:
+        mock_send.return_value = None
+        yield mock_send

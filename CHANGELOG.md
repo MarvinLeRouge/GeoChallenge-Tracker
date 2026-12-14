@@ -81,6 +81,7 @@ To regenerate locally, run `npm run changelog`.
 - *(observability)* Report unhandled errors to sentry
 - *(observability)* Relay frontend events through the backend and harden scrubbing
 - *(observability)* Write backend logs as structured JSON lines
+- *(auth)* Add password reset with emailed one-time link (FEAT-005)
 
 ### 🐛 Bug Fixes
 
@@ -445,6 +446,7 @@ To regenerate locally, run `npm run changelog`.
 - *(backend)* Repair stale integration tests
 - *(coverage)* Close per-file coverage gaps
 - *(user-stats)* Cover the cache type stats error path
+- *(router)* Cover every lazy route loader and the remaining guard branches (FEAT-005)
 
 ### ⚙️ Miscellaneous Tasks
 

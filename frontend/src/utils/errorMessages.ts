@@ -16,6 +16,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   INVALID_REFRESH_TOKEN: "Session expirée, veuillez vous reconnecter.",
   VERIFICATION_CODE_INVALID:
     "Le lien de vérification est invalide ou a expiré.",
+  RESET_TOKEN_INVALID:
+    "Le lien de réinitialisation est invalide, a expiré ou a déjà servi.",
   USERNAME_OR_EMAIL_TAKEN: "Nom d'utilisateur ou email déjà utilisé.",
   USER_CREATION_FAILED: "La création du compte a échoué, réessayez plus tard.",
   USER_NOT_FOUND: "Utilisateur introuvable.",

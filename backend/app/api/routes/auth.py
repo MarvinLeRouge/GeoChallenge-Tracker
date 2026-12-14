@@ -2,6 +2,7 @@
 # Authentication and user management routes:
 # - Registration, login, token refresh
 # - Email verification and code resend
+# - Password reset (emailed one-time token)
 # - Uses JWT and sends confirmation emails
 
 from __future__ import annotations
@@ -28,13 +29,15 @@ from pymongo.collation import Collation
 
 from app.api.dto.user_profile import VerifyEmailBody
 from app.core.bson_utils import PyObjectId
-from app.core.email import send_verification_email
+from app.core.email import send_password_reset_email, send_verification_email
 from app.core.errors import AppError, ErrorCode
 from app.core.logging_config import get_security_logger
 from app.core.rate_limit import (
+    FORGOT_PASSWORD_RATE_LIMIT,
     LOGIN_RATE_LIMIT,
     REGISTER_RATE_LIMIT,
     RESEND_VERIFICATION_RATE_LIMIT,
+    RESET_PASSWORD_RATE_LIMIT,
     rate_limited,
 )
 from app.core.security import (
@@ -42,6 +45,7 @@ from app.core.security import (
     create_access_token,
     create_refresh_token,
     hash_password,
+    issued_before_password_change,
     needs_rehash,
     validate_password_strength,
     verify_password,
@@ -52,7 +56,9 @@ from app.core.utils import now
 from app.db.mongodb import get_collection
 from app.domain.models.user import (
     PASSWORD_MAX_LENGTH,
+    ForgotPasswordRequest,
     ResendVerificationRequest,
+    ResetPasswordRequest,
     TokenResponse,
     UserInRegister,
     UserOut,
@@ -487,8 +493,14 @@ async def refresh_token(
             status_code=401, code=ErrorCode.INVALID_REFRESH_TOKEN, detail="Invalid refresh token"
         ) from e
 
-    user = await users.find_one({"_id": PyObjectId(sub)}, {"_id": 1, "is_active": 1})
-    if not user or not user.get("is_active", True):
+    user = await users.find_one(
+        {"_id": PyObjectId(sub)}, {"_id": 1, "is_active": 1, "password_changed_at": 1}
+    )
+    if (
+        not user
+        or not user.get("is_active", True)
+        or issued_before_password_change(data.get("iat"), user.get("password_changed_at"))
+    ):
         raise AppError(
             status_code=401, code=ErrorCode.INVALID_REFRESH_TOKEN, detail="Invalid refresh token"
         )
@@ -697,3 +709,147 @@ async def resend_verification(
             )
 
     return {"message": "If the account exists and is not verified, a new email was sent."}
+
+
+RESET_TOKEN_TTL = dt.timedelta(hours=1)
+# A pending link is kept, not replaced, for this long: limits mailbox spam and link invalidation.
+RESET_REQUEST_COOLDOWN = dt.timedelta(minutes=1)
+
+
+def _reset_requested_recently(expires_at: dt.datetime | None) -> bool:
+    """Tells whether a reset link was issued less than RESET_REQUEST_COOLDOWN ago."""
+    if expires_at is None:
+        return False
+    return expires_at - RESET_TOKEN_TTL > now() - RESET_REQUEST_COOLDOWN
+
+
+@router.post(
+    "/forgot-password",
+    response_model=MessageOut,
+    summary="Request a password reset link",
+    description=(
+        "Emails a one-time password reset link (valid 1 hour) if an active account uses this email.\n\n"
+        "- Always answers the same message, whether or not the account exists\n"
+        "- A new request replaces any previous link"
+    ),
+)
+@rate_limited(FORGOT_PASSWORD_RATE_LIMIT)
+async def forgot_password(
+    request: Request,
+    response: Response,
+    body: Annotated[ForgotPasswordRequest, Body(..., description="Email of the account.")],
+    users: Annotated[AsyncCollection, Depends(users_coll)],
+    background_tasks: BackgroundTasks,
+):
+    """Starts a password reset.
+
+    Description:
+        Looks up an active account by email (case-insensitive), stores the SHA-256 hash
+        of a new random token with a 1-hour expiry, and emails the plaintext token
+        in a link. The answer never reveals whether the account exists.
+
+    Args:
+        body (ForgotPasswordRequest): Account email.
+        users (AsyncCollection): MongoDB users collection.
+        background_tasks (BackgroundTasks): Runs the email sending after the response.
+
+    Returns:
+        MessageOut: Generic confirmation message.
+    """
+    user = await users.find_one(
+        {"email": body.email, "is_active": {"$ne": False}},
+        collation=COLLATION_CI,
+        projection={"_id": 1, "email": 1, "username": 1, "reset_token_expires_at": 1},
+    )
+    if user and not _reset_requested_recently(user.get("reset_token_expires_at")):
+        token = create_verification_code()
+        await users.update_one(
+            {"_id": user["_id"]},
+            {
+                "$set": {
+                    "reset_token": hash_verification_code(token),
+                    "reset_token_expires_at": now() + RESET_TOKEN_TTL,
+                    "updated_at": now(),
+                }
+            },
+        )
+        background_tasks.add_task(
+            send_password_reset_email,
+            to_email=user["email"],
+            username=user.get("username", ""),
+            token=token,
+        )
+    return {"message": "If an account exists for this email, a reset link was sent."}
+
+
+@router.post(
+    "/reset-password",
+    response_model=MessageOut,
+    summary="Set a new password with a reset token",
+    description=(
+        "Sets a new password from the one-time token received by email.\n\n"
+        "- 400 `PASSWORD_*` if the new password does not meet the password policy\n"
+        "- 400 `RESET_TOKEN_INVALID` if the token is unknown, expired or already used\n"
+        "- Every session (access and refresh token) issued before the reset stops working\n"
+        "- Also marks the email as verified, since the link proves control of the mailbox"
+    ),
+)
+@rate_limited(RESET_PASSWORD_RATE_LIMIT)
+async def reset_password(
+    request: Request,
+    response: Response,
+    body: Annotated[ResetPasswordRequest, Body(..., description="Reset token and new password.")],
+    users: Annotated[AsyncCollection, Depends(users_coll)],
+):
+    """Completes a password reset.
+
+    Description:
+        Checks the password policy, then finds the user by the token hash among
+        non-expired reset requests and, in one atomic update, stores the new argon2id
+        hash, consumes the token, marks the email verified and records
+        `password_changed_at` so older sessions stop working.
+
+    Args:
+        body (ResetPasswordRequest): Token and new password.
+        users (AsyncCollection): MongoDB users collection.
+
+    Returns:
+        MessageOut: Confirmation message.
+    """
+    is_valid, error_msg = validate_password_strength(body.new_password)
+    if not is_valid:
+        raise AppError(400, PASSWORD_ERROR_CODES[error_msg], error_msg)
+
+    now_ts = now()
+    # Single atomic update: two concurrent requests with the same token cannot both win.
+    user = await users.find_one_and_update(
+        {
+            "reset_token": hash_verification_code(body.token),
+            "reset_token_expires_at": {"$gte": now_ts},
+        },
+        {
+            "$set": {
+                "password_hash": hash_password(body.new_password),
+                "password_changed_at": now_ts,
+                # Following the emailed link proves control of the mailbox.
+                "is_verified": True,
+                "updated_at": now_ts,
+            },
+            "$unset": {
+                "reset_token": "",
+                "reset_token_expires_at": "",
+                "verification_code": "",
+                "verification_expires_at": "",
+            },
+        },
+        projection={"_id": 1},
+    )
+    if not user:
+        raise AppError(
+            status_code=400,
+            code=ErrorCode.RESET_TOKEN_INVALID,
+            detail="Invalid or expired reset token",
+        )
+
+    security_logger.info("Password reset completed: user_id=%s", user["_id"])
+    return {"message": "Password updated"}

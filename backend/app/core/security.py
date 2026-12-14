@@ -124,6 +124,8 @@ def create_access_token(data: dict, expires_delta: dt.timedelta | None = None):
         str: Signed JWT token.
     """
     to_encode = data.copy()
+    # iat lets get_current_user refuse tokens issued before the last password reset.
+    to_encode.setdefault("iat", now())
     expire = now() + (expires_delta or dt.timedelta(minutes=settings.jwt_expiration_minutes))
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
@@ -148,11 +150,35 @@ def create_refresh_token(data: dict, expires_delta: dt.timedelta | None = None) 
     """
     to_encode = data.copy()
     to_encode.setdefault("jti", secrets.token_urlsafe(16))
+    # iat lets /auth/refresh refuse tokens issued before the last password reset.
+    to_encode.setdefault("iat", now())
     expire = now() + (expires_delta or dt.timedelta(days=7))  # refresh token has a longer TTL
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
     return encoded_jwt
+
+
+def issued_before_password_change(iat: int | None, changed_at: dt.datetime | None) -> bool:
+    """Tells whether an access or refresh token predates the user's last password reset.
+
+    Description:
+        `iat` has a one-second resolution, so the comparison uses whole seconds: a
+        token issued in the same second as the reset stays valid. A token without
+        `iat` (issued before the claim existed) is refused once a reset happened.
+
+    Args:
+        iat (int | None): Token `iat` claim (Unix seconds).
+        changed_at (datetime | None): Naive UTC time of the last password reset.
+
+    Returns:
+        bool: True if the token must be refused.
+    """
+    if changed_at is None:
+        return False
+    if iat is None:
+        return True
+    return iat < int(changed_at.replace(tzinfo=dt.UTC).timestamp())
 
 
 async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
@@ -161,7 +187,8 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     Description:
         - Decodes the JWT received via the OAuth2 Bearer scheme
         - Extracts `sub` (user id) then loads the user from the database
-        - Raises 401 if the token is invalid or the user does not exist
+        - Raises 401 if the token is invalid, the user does not exist, or the token
+          predates the user's last password reset
 
     Args:
         token (str): Bearer authentication token (injected via `oauth2_scheme`).
@@ -195,7 +222,9 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
         raise credentials_exception from e
 
     raw_user = await coll_users.find_one({"_id": object_id})
-    if raw_user is None:
+    if raw_user is None or issued_before_password_change(
+        payload.get("iat"), raw_user.get("password_changed_at")
+    ):
         raise credentials_exception
 
     result = User(**raw_user)

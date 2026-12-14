@@ -33,6 +33,13 @@
     <p v-if="error" class="text-red-600 text-sm dark:text-red-400">
       {{ error }}
     </p>
+
+    <RouterLink
+      :to="{ name: 'auth/forgot-password' }"
+      class="block text-sm underline"
+    >
+      Mot de passe oublié ?
+    </RouterLink>
   </form>
 </template>
 

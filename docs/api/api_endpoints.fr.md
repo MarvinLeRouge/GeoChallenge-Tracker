@@ -69,6 +69,18 @@ Toutes les erreurs utilisent la même enveloppe :
 - **Body** : `{ "identifier": "string" }` (username ou email)
 - **Réponse** : message générique, identique que le compte existe ou non
 
+### Demander un reset de mot de passe
+- **URL** : `POST /auth/forgot-password`
+- **Description** : Envoie par email un lien de reset à usage unique (valable 1 heure) si un compte actif utilise cet email ; une nouvelle demande remplace le lien précédent. Limité à 3 requêtes par minute et par IP
+- **Body** : `{ "email": "string" }`
+- **Réponse** : message générique, identique que le compte existe ou non
+
+### Réinitialiser le mot de passe
+- **URL** : `POST /auth/reset-password`
+- **Description** : Définit un nouveau mot de passe à partir du token reçu par email. Le token est à usage unique ; les refresh tokens émis avant le reset ne fonctionnent plus
+- **Body** : `{ "token": "string", "new_password": "string" }`
+- **Réponse** : `{ "message": "Password updated" }` ; 400 `RESET_TOKEN_INVALID` (token inconnu, expiré ou déjà utilisé) ou `PASSWORD_*` (politique de mot de passe)
+
 ## Gestion des caches (`/caches`)
 
 ### Import GPX
