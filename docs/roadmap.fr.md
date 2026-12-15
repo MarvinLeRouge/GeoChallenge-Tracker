@@ -637,7 +637,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] REFACTOR-002 - Fusionner le lecteur d'upload en double dans caches.py
 - [x] REFACTOR-003 - Supprimer les 11 modules de modèles de domaine inutilisés (jamais importés, signalés par vulture dans le critère code mort d'Engineering-Radar)
 - [x] REFACTOR-004 - Supprimer les derniers symboles backend morts (DTO de prévisualisation des cibles, SuccessResponse, TokenPair, RefreshTokenRequest, constantes inutilisées de la matrice D/T, alias de logger)
-- [x] REFACTOR-005 - Supprimer le helper mort `_current_user_id` et préfixer les paramètres des callbacks Sentry imposés par leur signature (`_hint`, `_crumb`)
+- [x] REFACTOR-005 - Supprimer le helper mort `_current_user_id` et le modèle inutilisé `PatchTaskItem`, préfixer les paramètres des callbacks Sentry imposés par leur signature (`_hint`, `_crumb`)
 - [x] CI-003 - Faire déclencher la CI par la PR du bot changelog (run de CI déclenché par dispatch sur la branche du bot, sans PAT)
 - [x] FIX-009 - Faire pointer l'URL de jeton du Swagger vers la route de connexion préfixée /api (Authorize renvoyait 405)
 - [x] CHORE-012 - Migrer de motor vers l'API async de PyMongo avant le 2027-05-14 (plan dans l'ADR 0010)

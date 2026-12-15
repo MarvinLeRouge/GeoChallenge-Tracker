@@ -334,6 +334,7 @@ To regenerate locally, run `npm run changelog`.
 - *(domain)* Delete the 11 unused domain model modules
 - *(backend)* Delete the remaining dead backend symbols
 - *(backend)* Delete a dead helper and prefix unused sentry callback params
+- *(backend)* Delete the unused PatchTaskItem model
 
 ### 📚 Documentation
 
