@@ -333,6 +333,7 @@ To regenerate locally, run `npm run changelog`.
 - *(backend)* Use the shared upload reader in the caches upload route
 - *(domain)* Delete the 11 unused domain model modules
 - *(backend)* Delete the remaining dead backend symbols
+- *(backend)* Delete a dead helper and prefix unused sentry callback params
 
 ### 📚 Documentation
 
