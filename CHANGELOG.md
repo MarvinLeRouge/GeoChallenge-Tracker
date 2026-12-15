@@ -198,6 +198,7 @@ To regenerate locally, run `npm run changelog`.
 - *(deploy)* Default the prod compose image variables to latest (FIX-013)
 - *(auth)* Put the reset pages' secondary links on their own line (FIX-015)
 - *(progress)* Handle route changes, stale responses and dates on the progress page (FEAT-006)
+- *(user-challenges)* Forward only the fields present in a patch body
 
 ### 💼 Other
 

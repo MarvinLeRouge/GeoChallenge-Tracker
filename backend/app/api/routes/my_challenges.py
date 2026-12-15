@@ -159,11 +159,8 @@ async def patch_uc_batch(
             success, error, doc = await patch_user_challenge(
                 user_id=user_id,
                 uc_id=ObjectId(str(it.uc_id)),
-                patch_data={
-                    "status": it.status,
-                    "notes": it.notes,
-                    "override_reason": it.override_reason,
-                },
+                # exclude_unset: a field absent from the item must not be unset in Mongo
+                patch_data=it.model_dump(exclude_unset=True, exclude={"uc_id"}),
             )
             if not success or not doc:
                 results.append(
@@ -247,11 +244,8 @@ async def patch_uc(
     success, error, updated_uc = await patch_user_challenge(
         user_id=user_id,
         uc_id=ObjectId(str(uc_id)),
-        patch_data={
-            "status": payload.status,
-            "notes": payload.notes,
-            "override_reason": payload.override_reason,
-        },
+        # exclude_unset: a field absent from the body must not be unset in Mongo
+        patch_data=payload.model_dump(exclude_unset=True),
     )
     if not success:
         raise AppError(

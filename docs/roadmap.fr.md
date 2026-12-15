@@ -671,6 +671,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 
 - [x] FEAT-005 - Reset de mot de passe : lien à usage unique envoyé par email (token haché, 1 heure), pages mot de passe oublié et nouveau mot de passe, les sessions émises avant le reset ne peuvent plus être rafraîchies
 - [x] FIX-015 - Placer les liens "demander un nouveau lien" et "retour à la connexion" des pages de reset sur leur propre ligne (le lien de la page de reset se coupait à côté du bouton)
+- [x] FIX-017 - Ne transmettre que les champs présents dans le body du PATCH d'un user challenge (un champ absent arrivait au service en `None` et était supprimé : enregistrer les notes effaçait le statut, changer le statut effaçait les notes), et refuser un statut null explicite
 
 ## Section 15 - Challenges
 

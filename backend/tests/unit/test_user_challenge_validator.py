@@ -185,6 +185,18 @@ async def test_ownership_not_found():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("current_status", ["pending", "completed"])
+async def test_patch_explicit_null_status_rejected(current_status):
+    # FIX-017: an explicit null would $unset the status (and un-complete a completed challenge)
+    uc = {"_id": _UCID, "user_id": _UID, "status": current_status, "computed_status": None}
+    validator = _make_validator(find_one_result=uc)
+    ok, err, data = await validator.validate_patch_operation(_UID, _UCID, {"status": None})
+    assert ok is False
+    assert err == "status cannot be null"
+    assert data == {}
+
+
+@pytest.mark.asyncio
 async def test_patch_invalid_status_transition():
     uc = {"_id": _UCID, "user_id": _UID, "status": "pending", "computed_status": None}
     validator = _make_validator(find_one_result=uc)

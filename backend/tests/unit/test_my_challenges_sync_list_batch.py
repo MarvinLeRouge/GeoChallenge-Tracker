@@ -158,3 +158,32 @@ class TestPatchUcBatchItemOutcomes:
         assert body["updated_count"] == 0
         assert body["results"][0]["ok"] is False
         assert body["results"][0]["error"] == "boom"
+
+
+class TestPatchUcBatchForwardsOnlySentFields:
+    """FIX-017: a field missing from a batch item must not reach the service (it would be unset)."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("fields", "expected_patch_data"),
+        [
+            ({"notes": "x"}, {"notes": "x"}),
+            ({"status": "accepted"}, {"status": "accepted"}),
+            ({}, {}),
+        ],
+    )
+    async def test_item_forwards_only_fields_present(self, fields, expected_patch_data):
+        uc_id = ObjectId()
+        fake_patch = AsyncMock(return_value=(True, None, {"id": uc_id, "status": "accepted"}))
+        with patch.object(my_challenges_module, "patch_user_challenge", new=fake_patch):
+            app = _make_app()
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.patch(
+                    "/my/challenges", json=[{"uc_id": str(uc_id), **fields}]
+                )
+
+        assert response.status_code == 200
+        fake_patch.assert_awaited_once()
+        assert fake_patch.await_args.kwargs["patch_data"] == expected_patch_data
