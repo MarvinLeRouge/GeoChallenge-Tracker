@@ -4,7 +4,7 @@
     <button
       class="inline-flex items-center gap-2 text-sm"
       data-testid="back"
-      @click="router.back()"
+      @click="goBack"
     >
       <ArrowLeftIcon class="w-5 h-5" aria-hidden="true" /> Retour
     </button>
@@ -110,24 +110,38 @@
         <h2 id="progress-chart" class="font-semibold mb-2">
           Évolution du taux de complétion
         </h2>
+        <!-- decorative: screen readers get the same points from the table below -->
         <svg
           :viewBox="`0 0 ${CHART.width} ${CHART.height}`"
           class="w-full h-auto text-blue-600 dark:text-blue-400"
-          role="img"
-          aria-labelledby="progress-chart"
-          aria-describedby="progress-chart-data"
+          aria-hidden="true"
+          focusable="false"
+          data-testid="chart"
         >
           <g class="text-gray-300 dark:text-gray-600" stroke="currentColor">
             <line
-              v-for="y in [0, 50, 100]"
+              v-for="y in Y_TICKS"
               :key="y"
-              :x1="CHART.pad"
+              :x1="CHART.left"
               :x2="CHART.width - CHART.pad"
               :y1="yOf(y)"
               :y2="yOf(y)"
               stroke-dasharray="2 2"
               vector-effect="non-scaling-stroke"
             />
+          </g>
+          <g class="text-gray-500 dark:text-gray-400" fill="currentColor">
+            <text
+              v-for="y in Y_TICKS"
+              :key="y"
+              :x="CHART.left - 2"
+              :y="yOf(y)"
+              text-anchor="end"
+              dominant-baseline="middle"
+              font-size="6"
+            >
+              {{ y }}%
+            </text>
           </g>
           <polyline
             v-if="chartPoints.length > 1"
@@ -138,8 +152,8 @@
             vector-effect="non-scaling-stroke"
           />
           <circle
-            v-for="p in chartPoints"
-            :key="p.checkedAt"
+            v-for="(p, i) in chartPoints"
+            :key="i"
             :cx="p.x"
             :cy="p.y"
             r="2"
@@ -168,7 +182,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="p in points" :key="p.checkedAt">
+            <tr v-for="(p, i) in points" :key="i">
               <td>{{ formatDateTime(p.checkedAt) }}</td>
               <td>{{ Math.round(p.percent) }}%</td>
             </tr>
@@ -208,9 +222,12 @@
                     class="block text-xs text-gray-500 dark:text-gray-400"
                   >
                     Non prise en compte dans la progression
-                    <template v-if="t.notes.length">
-                      : {{ t.notes.join(", ") }}
-                    </template>
+                  </span>
+                  <span
+                    v-if="t.notes.length"
+                    class="block text-xs text-gray-500 dark:text-gray-400"
+                  >
+                    {{ t.notes.map(noteLabel).join(", ") }}
                   </span>
                 </th>
                 <td class="py-1 px-2 text-right tabular-nums">
@@ -242,18 +259,40 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import { ArrowLeftIcon, ArrowPathIcon } from "@heroicons/vue/24/outline";
 import { useProgress } from "@/composables/useProgress";
+import { parseApiDate } from "@/utils/dates";
 
-const CHART = { width: 300, height: 100, pad: 4 };
+const CHART = { width: 300, height: 100, pad: 4, left: 22 };
+const Y_TICKS = [0, 50, 100];
+
+/** French labels for the diagnostic notes the backend writes on task snapshots. */
+const NOTE_LABELS: Record<string, string> = {
+  "or/not unsupported in MVP":
+    "conditions OU / SAUF pas encore prises en charge",
+  "user override: done": "Validée manuellement",
+};
+const noteLabel = (note: string) => NOTE_LABELS[note] ?? note;
 
 const route = useRoute();
 const router = useRouter();
+const ucId = () => route.params.ucId as string;
 const { latest, points, loading, error, evaluating, fetch, evaluate } =
-  useProgress(route.params.ucId as string);
+  useProgress(ucId);
+
+// the component is reused when only :ucId changes
+watch(ucId, () => fetch());
+
+function goBack() {
+  if (window.history.state?.back) {
+    router.back();
+  } else {
+    router.push({ name: "userChallengeDetails", params: { id: ucId() } });
+  }
+}
 
 const progressBarStyle = computed(() => {
   const pct = Math.min(latest.value?.aggregate.percent ?? 0, 100);
@@ -275,19 +314,22 @@ function yOf(percent: number) {
 
 /** Points placed on a time axis; a single point (or a zero time span) sits in the middle. */
 const chartPoints = computed(() => {
-  const times = points.value.map((p) => new Date(p.checkedAt).getTime());
+  const times = points.value.map((p) => parseApiDate(p.checkedAt).getTime());
   const first = Math.min(...times);
   const span = Math.max(...times) - first;
-  const inner = CHART.width - 2 * CHART.pad;
+  const inner = CHART.width - CHART.left - CHART.pad;
   return points.value.map((p, i) => ({
     ...p,
-    x: CHART.pad + (span > 0 ? ((times[i] - first) / span) * inner : inner / 2),
+    x:
+      CHART.left + (span > 0 ? ((times[i] - first) / span) * inner : inner / 2),
     y: yOf(p.percent),
   }));
 });
 
-const formatDate = (iso: string) => new Date(iso).toLocaleDateString();
-const formatDateTime = (iso: string) => new Date(iso).toLocaleString();
+const formatDate = (iso: string) =>
+  parseApiDate(iso).toLocaleDateString("fr-FR");
+const formatDateTime = (iso: string) =>
+  parseApiDate(iso).toLocaleString("fr-FR");
 
 async function onEvaluate() {
   const message = await evaluate();

@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 
 const mockGet = vi.hoisted(() => vi.fn());
+const mockRouterPush = vi.hoisted(() => vi.fn());
+const routeHolder = vi.hoisted(() => ({
+  route: { params: { ucId: "uc1" } },
+}));
 const mockPost = vi.hoisted(() => vi.fn());
 const mockRouterBack = vi.hoisted(() => vi.fn());
 const mockToastSuccess = vi.hoisted(() => vi.fn());
@@ -17,10 +21,14 @@ vi.mock("@/composables/useApiErrorHandler", () => ({
   }),
 }));
 
-vi.mock("vue-router", () => ({
-  useRoute: () => ({ params: { ucId: "uc1" } }),
-  useRouter: () => ({ back: mockRouterBack }),
-}));
+vi.mock("vue-router", async () => {
+  const { reactive } = await import("vue");
+  routeHolder.route = reactive({ params: { ucId: "uc1" } });
+  return {
+    useRoute: () => routeHolder.route,
+    useRouter: () => ({ back: mockRouterBack, push: mockRouterPush }),
+  };
+});
 
 vi.mock("vue-sonner", () => ({
   toast: { success: mockToastSuccess, error: mockToastError },
@@ -76,7 +84,7 @@ const makeResponse = (overrides = {}) => ({
         min_count: 0,
         current_count: 0,
         percent: 0,
-        notes: ["unsupported:or-not"],
+        notes: ["or/not unsupported in MVP"],
       }),
     ],
   },
@@ -96,6 +104,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockGet.mockResolvedValue({ data: makeResponse() });
   mockPost.mockResolvedValue({ data: {} });
+  routeHolder.route.params.ucId = "uc1";
+  window.history.replaceState(null, "");
 });
 
 describe("Progress page", () => {
@@ -132,7 +142,7 @@ describe("Progress page", () => {
     // over the threshold: nothing missing
     expect(r[1].find('[data-testid="missing"]').text()).toBe("0");
     expect(r[1].text()).toContain(
-      new Date("2024-04-01T00:00:00Z").toLocaleDateString(),
+      new Date("2024-04-01T00:00:00Z").toLocaleDateString("fr-FR"),
     );
   });
 
@@ -142,15 +152,33 @@ describe("Progress page", () => {
     const unsupported = rows(wrapper)[2];
     expect(unsupported.classes()).toContain("opacity-60");
     expect(unsupported.text()).toContain("Tâche 3");
-    expect(unsupported.text()).toContain("unsupported:or-not");
+    expect(unsupported.text()).toContain(
+      "conditions OU / SAUF pas encore prises en charge",
+    );
     expect(unsupported.find('[data-testid="missing"]').text()).toBe("0");
   });
 
-  it("renders the chart and its accessible data table", async () => {
+  it("translates the manual override note and keeps unknown notes", async () => {
+    const latest = makeResponse().latest;
+    latest.tasks[0].notes = ["user override: done", "something else"];
+    mockGet.mockResolvedValue({ data: makeResponse({ latest }) });
     const wrapper = mount(Progress);
     await flushPromises();
-    const svg = wrapper.find("svg[role='img']");
-    expect(svg.exists()).toBe(true);
+    const row = rows(wrapper)[0];
+    expect(row.text()).toContain("Validée manuellement");
+    expect(row.text()).toContain("something else");
+  });
+
+  it("renders a decorative chart with Y labels and its data table", async () => {
+    const wrapper = mount(Progress);
+    await flushPromises();
+    const svg = wrapper.find('[data-testid="chart"]');
+    expect(svg.attributes("aria-hidden")).toBe("true");
+    expect(svg.findAll("text").map((t) => t.text())).toEqual([
+      "0%",
+      "50%",
+      "100%",
+    ]);
     expect(svg.findAll("circle")).toHaveLength(2);
     const table = wrapper.find('[data-testid="chart-data"]');
     expect(table.findAll("tbody tr")).toHaveLength(2);
@@ -163,9 +191,58 @@ describe("Progress page", () => {
     mockGet.mockResolvedValue({ data: makeResponse({ history: [] }) });
     const wrapper = mount(Progress);
     await flushPromises();
-    const circles = wrapper.findAll("svg[role='img'] circle");
+    const circles = wrapper.findAll('[data-testid="chart"] circle');
     expect(circles).toHaveLength(1);
     expect(circles[0].attributes("cx")).not.toBe("NaN");
+  });
+
+  it("keys points by position so identical timestamps all render", async () => {
+    const same = "2024-03-01T00:00:00Z";
+    mockGet.mockResolvedValue({
+      data: makeResponse({
+        history: [{ checked_at: same, aggregate: aggregate(30, same) }],
+      }),
+    });
+    const wrapper = mount(Progress);
+    await flushPromises();
+    const circles = wrapper.findAll('[data-testid="chart"] circle');
+    expect(circles).toHaveLength(2);
+    expect(circles[0].attributes("cx")).not.toBe("NaN");
+    expect(wrapper.findAll('[data-testid="chart-data"] tbody tr')).toHaveLength(
+      2,
+    );
+  });
+
+  it("refetches when the route challenge id changes", async () => {
+    const wrapper = mount(Progress);
+    await flushPromises();
+    routeHolder.route.params.ucId = "uc2";
+    await flushPromises();
+    expect(mockGet).toHaveBeenLastCalledWith("/my/challenges/uc2/progress", {
+      params: { limit: 50 },
+    });
+    await wrapper.find('[data-testid="evaluate"]').trigger("click");
+    expect(mockPost).toHaveBeenCalledWith(
+      "/my/challenges/uc2/progress/evaluate",
+    );
+  });
+
+  it("keeps an always-present status region", async () => {
+    const wrapper = mount(Progress);
+    await flushPromises();
+    expect(wrapper.find('[role="status"]').exists()).toBe(true);
+    expect(wrapper.find('[role="status"]').text()).toBe("");
+  });
+
+  it("hides retry while reloading", async () => {
+    mockGet.mockRejectedValueOnce(new Error("fail"));
+    const wrapper = mount(Progress);
+    await flushPromises();
+    mockGet.mockReturnValueOnce(new Promise(() => {}));
+    await wrapper.find('[data-testid="retry"]').trigger("click");
+    // the loading state replaces the error block, so retry cannot be hit twice
+    expect(wrapper.find('[data-testid="retry"]').exists()).toBe(false);
+    expect(wrapper.find('[aria-busy="true"]').exists()).toBe(true);
   });
 
   it("shows the empty state when no evaluation exists", async () => {
@@ -173,7 +250,7 @@ describe("Progress page", () => {
     const wrapper = mount(Progress);
     await flushPromises();
     expect(wrapper.text()).toContain("Aucune évaluation");
-    expect(wrapper.find("svg[role='img']").exists()).toBe(false);
+    expect(wrapper.find('[data-testid="chart"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="evaluate"]').exists()).toBe(true);
   });
 
@@ -208,6 +285,16 @@ describe("Progress page", () => {
     expect(button.attributes("disabled")).toBeUndefined();
   });
 
+  it("toasts an error when the reload after evaluation fails", async () => {
+    const wrapper = mount(Progress);
+    await flushPromises();
+    mockGet.mockRejectedValueOnce(new Error("reload"));
+    await wrapper.find('[data-testid="evaluate"]').trigger("click");
+    await flushPromises();
+    expect(mockToastSuccess).not.toHaveBeenCalled();
+    expect(mockToastError).toHaveBeenCalled();
+  });
+
   it("toasts an error when the evaluation fails", async () => {
     mockPost.mockRejectedValue(new Error("boom"));
     const wrapper = mount(Progress);
@@ -220,11 +307,24 @@ describe("Progress page", () => {
     expect(wrapper.text()).toContain("60%");
   });
 
-  it("goes back on the back button", async () => {
+  it("goes back on the back button when there is history", async () => {
+    window.history.replaceState({ back: "/my/challenges/uc1" }, "");
     const wrapper = mount(Progress);
     await flushPromises();
     await wrapper.find('[data-testid="back"]').trigger("click");
     expect(mockRouterBack).toHaveBeenCalled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the details page without history", async () => {
+    const wrapper = mount(Progress);
+    await flushPromises();
+    await wrapper.find('[data-testid="back"]').trigger("click");
+    expect(mockRouterBack).not.toHaveBeenCalled();
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      name: "userChallengeDetails",
+      params: { id: "uc1" },
+    });
   });
 
   it("shows a full green bar at 100%", async () => {
