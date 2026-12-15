@@ -6,9 +6,8 @@ from __future__ import annotations
 
 import json
 import secrets
-from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
-from typing import Any, cast
+from typing import Any
 
 from bson import ObjectId
 
@@ -100,56 +99,6 @@ REFERENCES_MAP = {
         "user_id": "users",
     },
 }
-
-
-async def find_nested_array_orphans(collection_name: str, field_path: str, ref_collection: str):
-    """
-    Find orphan references in nested arrays (like caches.attributes.attribute_doc_id -> cache_attributes)
-
-    Args:
-        collection_name: Source collection name
-        field_path: Dot notation path to the nested field (e.g., "attributes.attribute_doc_id")
-        ref_collection: Target collection name for reference check
-    """
-    # Split the field_path to get the array field and the nested reference field
-    parts = field_path.split(".")
-    if len(parts) < 2:
-        return []
-
-    array_field = ".".join(parts[:-1])  # "attributes"
-    nested_field = parts[-1]  # "attribute_doc_id"
-
-    # Get all valid IDs from the reference collection
-    ref_collection_obj = await get_collection(ref_collection)
-    valid_ids = await ref_collection_obj.distinct("_id")
-
-    # Use aggregation to find documents with nested references that are not in valid_ids
-    pipeline = [
-        # Unwind the array to work with individual elements
-        {"$unwind": f"${array_field}"},
-        # Match where the nested field exists and is not in valid_ids
-        {
-            "$match": {
-                f"{array_field}.{nested_field}": {"$exists": True, "$ne": None, "$nin": valid_ids}
-            }
-        },
-        # Project the document _id and the problematic reference
-        {
-            "$project": {
-                "_id": 1,
-                "problematic_ref": f"${array_field}.{nested_field}",
-                "full_array_item": f"${array_field}",
-            }
-        },
-    ]
-
-    collection_obj = await get_collection(collection_name)
-    cursor = await collection_obj.aggregate(cast(Sequence[Mapping[str, Any]], pipeline))
-    orphan_docs = await cursor.to_list(length=None)
-
-    # Extract unique document IDs that contain orphaned references
-    orphan_ids = list(set(str(doc["_id"]) for doc in orphan_docs))
-    return orphan_ids
 
 
 def _build_collection_references_map() -> dict[str, list[tuple[str, str]]]:

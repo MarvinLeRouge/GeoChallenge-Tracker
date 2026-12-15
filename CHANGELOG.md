@@ -335,6 +335,7 @@ To regenerate locally, run `npm run changelog`.
 - *(backend)* Delete the remaining dead backend symbols
 - *(backend)* Delete a dead helper and prefix unused sentry callback params
 - *(backend)* Delete the unused PatchTaskItem model
+- *(backend)* Delete a dead cleanup helper and the never-read evaluated_in_ms field
 
 ### 📚 Documentation
 

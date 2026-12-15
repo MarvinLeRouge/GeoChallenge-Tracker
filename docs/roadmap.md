@@ -636,7 +636,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] REFACTOR-002 - Merge the duplicate upload reader in caches.py
 - [x] REFACTOR-003 - Delete the 11 unused domain model modules (never imported, flagged by vulture in the Engineering-Radar dead-code criterion)
 - [x] REFACTOR-004 - Delete the remaining dead backend symbols (target preview DTOs, SuccessResponse, TokenPair, RefreshTokenRequest, unused D/T matrix constants, logger alias)
-- [x] REFACTOR-005 - Delete the dead `_current_user_id` helper and the unused `PatchTaskItem` model, prefix the Sentry callback parameters required only by their signature (`_hint`, `_crumb`)
+- [x] REFACTOR-005 - Delete the dead `_current_user_id` and `find_nested_array_orphans` helpers, the unused `PatchTaskItem` model and the never-read `evaluated_in_ms` progress field, prefix the Sentry callback parameters required only by their signature (`_hint`, `_crumb`)
 - [x] CI-003 - Let the changelog bot PR trigger CI (dispatched CI run on the bot branch, no PAT needed)
 - [x] FIX-009 - Point the Swagger token URL at the /api-prefixed login route (Authorize returned 405)
 - [x] CHORE-012 - Migrate from motor to the PyMongo async API before 2027-05-14 (plan in ADR 0010)
