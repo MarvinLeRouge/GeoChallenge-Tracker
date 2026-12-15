@@ -22,7 +22,7 @@ from .data_normalizer import DataNormalizer
 from .file_handler import FileHandler
 from .referential_mapper import ReferentialMapper
 
-logger_main = logger_import = get_loggers()[0]
+logger_import = get_loggers()[0]
 
 
 class GpxImportService:
