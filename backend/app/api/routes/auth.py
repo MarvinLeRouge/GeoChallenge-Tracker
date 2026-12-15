@@ -413,7 +413,7 @@ async def login(
         users (AsyncCollection): MongoDB users collection.
 
     Returns:
-        TokenPair: Contains access_token, refresh_token, and token_type.
+        TokenResponse: Contains access_token and token_type (the refresh token is set as an HttpOnly cookie).
     """
     ident, password = await _extract_login_credentials(request)
 

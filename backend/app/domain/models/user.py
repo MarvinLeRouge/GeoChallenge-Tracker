@@ -185,20 +185,6 @@ class UserOut(BaseModel):
     )
 
 
-class TokenPair(BaseModel):
-    """JWT token pair.
-
-    Attributes:
-        access_token (str): Access token.
-        refresh_token (str): Refresh token.
-        token_type (str): ‘bearer’.
-    """
-
-    access_token: str
-    refresh_token: str
-    token_type: str = "bearer"
-
-
 class TokenResponse(BaseModel):
     """Access token response.
 
@@ -209,16 +195,6 @@ class TokenResponse(BaseModel):
 
     access_token: str
     token_type: str = "bearer"
-
-
-class RefreshTokenRequest(BaseModel):
-    """Refresh token input.
-
-    Attributes:
-        refresh_token (str): JWT refresh token.
-    """
-
-    refresh_token: str
 
 
 class ResendVerificationRequest(BaseModel):
