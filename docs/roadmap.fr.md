@@ -84,7 +84,7 @@
 | My challenges | Batch PATCH challenges | 🔧 BACKLOG | `my_challenges.py:109` |
 | Auth | Reset password | ✅ Fait (FEAT-005) | `auth.py` |
 | Recherche caches | Recherche par filtre (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
-| Progress | Page progression (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
+| Progress | Page progression (frontend) | ✅ Fait (FEAT-006) | `Progress.vue` |
 | Targets | Page targets par challenge (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
 
 ---
@@ -187,7 +187,9 @@
 
 ## Épic 3 : Challenges & progression
 
-### 3.1 Page "Progression" (frontend) ❌ 🔴 `L`
+### 3.1 Page "Progression" (frontend) ✅ 🔴 `L`
+
+**Fait (FEAT-006) :** `Progress.vue` sur `/my/challenges/:ucId/progress` (lien depuis le détail du challenge) : barre globale, graphique SVG des 50 dernières évaluations avec un tableau de données accessible, tableau par tâche (trouvées / manquantes / % / fin estimée), bouton "Évaluer maintenant". Composable `useProgress`, aucun nouvel endpoint.
 
 **Contexte :** La route `/my/challenges/:id/progress` pointe sur `_NotImplemented.vue`. Les routes API de progression (`GET`, `POST /evaluate`, `POST /new/progress`) sont fonctionnelles.
 
@@ -555,7 +557,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 |---|----------------|------|--------|
 | 1 | ~~Reset de mot de passe~~ ✅ | 1.1 | M |
 | 2 | Import GPX asynchrone | 2.1 | XL |
-| 3 | Page Progression (frontend) | 3.1 | L |
+| 3 | ~~Page Progression (frontend)~~ ✅ | 3.1 | L |
 | 4 | Page Targets (frontend) (🔧 vue globale faite, vue par challenge restante) | 3.2 | L |
 | 5 | ~~Tests API backend~~ ✅ fait | 7.1 | L |
 | 6 | Logging structuré | 7.4 | M |
@@ -667,3 +669,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 
 - [x] FEAT-005 - Reset de mot de passe : lien à usage unique envoyé par email (token haché, 1 heure), pages mot de passe oublié et nouveau mot de passe, les sessions émises avant le reset ne peuvent plus être rafraîchies
 - [x] FIX-015 - Placer les liens "demander un nouveau lien" et "retour à la connexion" des pages de reset sur leur propre ligne (le lien de la page de reset se coupait à côté du bouton)
+
+## Section 15 - Challenges
+
+- [x] FEAT-006 - Page Progression : graphique du taux de complétion dans le temps, caches trouvées et manquantes par tâche, bouton évaluer maintenant (`useProgress`)

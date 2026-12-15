@@ -348,7 +348,7 @@ Priority synthesis from the full roadmap (see [`docs/roadmap.md`](docs/roadmap.m
 ### 🔴 Critical
 - ✅ Password reset flow (`/auth/forgot-password`, `/auth/reset-password`, FEAT-005)
 - Asynchronous GPX import (Celery + Redis, current import is synchronous and can time out on large files)
-- Progress page (frontend): API ready, page still a placeholder
+- ✅ Progress page (`/my/challenges/:id/progress`: completion chart, per-task missing counts, FEAT-006)
 - Targets page (frontend): the global `/my/targets` view has shipped, only the per-challenge view is still a placeholder
 - Structured logging (replace `print()` calls, add request correlation IDs)
 - Dev/prod environment separation (single `.env` used for both today)

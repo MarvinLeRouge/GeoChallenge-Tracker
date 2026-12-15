@@ -82,6 +82,7 @@ To regenerate locally, run `npm run changelog`.
 - *(observability)* Relay frontend events through the backend and harden scrubbing
 - *(observability)* Write backend logs as structured JSON lines
 - *(auth)* Add password reset with emailed one-time link (FEAT-005)
+- *(progress)* Add the challenge progress page (FEAT-006)
 
 ### 🐛 Bug Fixes
 

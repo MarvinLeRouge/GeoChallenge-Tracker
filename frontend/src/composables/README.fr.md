@@ -14,14 +14,15 @@ Ces composables gèrent leur propre état réactif (`loading`, `error`) et effec
 Chaque appel crée un état **local et indépendant** : deux composants qui les appellent obtiennent deux états séparés.
 Pour partager l'état entre composants, préférer un store Pinia (`src/store/`).
 
-| Composable          | Rôle                                                                 |
-| ------------------- | -------------------------------------------------------------------- |
-| `useUserProfile`    | Chargement et mise à jour du profil utilisateur                      |
-| `useUserChallenges` | Liste paginée des challenges utilisateur                             |
-| `useUserChallenge`  | Détail d'un challenge (prend un `id` en paramètre)                   |
-| `useUserStats`      | Statistiques utilisateur                                             |
-| `useTargets`        | Évaluation, chargement et statut des cibles (targets) d'un challenge |
-| `useZones`          | Appels API pour la carte choroplèthe (zones administratives)         |
+| Composable          | Rôle                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `useUserProfile`    | Chargement et mise à jour du profil utilisateur                              |
+| `useUserChallenges` | Liste paginée des challenges utilisateur                                     |
+| `useUserChallenge`  | Détail d'un challenge (prend un `id` en paramètre)                           |
+| `useProgress`       | Dernier snapshot de progression, historique (50 points), évaluation manuelle |
+| `useUserStats`      | Statistiques utilisateur                                                     |
+| `useTargets`        | Évaluation, chargement et statut des cibles (targets) d'un challenge         |
+| `useZones`          | Appels API pour la carte choroplèthe (zones administratives)                 |
 
 ---
 

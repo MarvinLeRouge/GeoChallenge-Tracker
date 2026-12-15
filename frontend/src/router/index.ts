@@ -123,13 +123,7 @@ const challengesRoutes = [
   {
     path: "/my/challenges/:ucId/progress",
     name: "uc-progress",
-    component: () => import("@/pages/_NotImplemented.vue"),
-    props: {
-      title: "Progression",
-      message: "Visualisation à venir.",
-      helpTo: "/help/progression",
-    },
-    // planned: component: () => import('@/pages/challenges/UCProgress.vue')
+    component: () => import("@/pages/userChallenges/Progress.vue"),
     meta: { title: "Mes challenges - Progrès" },
   },
   {
