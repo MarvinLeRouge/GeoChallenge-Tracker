@@ -331,6 +331,7 @@ To regenerate locally, run `npm run changelog`.
 - *(frontend)* Extract shared cache type/size filters from Calendar.vue and Matrix.vue
 - *(backend)* Remove the dead dateutil fallback from the GPX date parser
 - *(backend)* Use the shared upload reader in the caches upload route
+- *(domain)* Delete the 11 unused domain model modules
 
 ### 📚 Documentation
 
