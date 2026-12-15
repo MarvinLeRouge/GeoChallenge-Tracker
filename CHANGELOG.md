@@ -82,6 +82,7 @@ To regenerate locally, run `npm run changelog`.
 - *(observability)* Relay frontend events through the backend and harden scrubbing
 - *(observability)* Write backend logs as structured JSON lines
 - *(auth)* Add password reset with emailed one-time link (FEAT-005)
+- *(progress)* Add the challenge progress page (FEAT-006)
 
 ### 🐛 Bug Fixes
 
@@ -196,6 +197,7 @@ To regenerate locally, run `npm run changelog`.
 - *(deploy)* Export the image variables once in the deploy script (FIX-012)
 - *(deploy)* Default the prod compose image variables to latest (FIX-013)
 - *(auth)* Put the reset pages' secondary links on their own line (FIX-015)
+- *(progress)* Handle route changes, stale responses and dates on the progress page (FEAT-006)
 
 ### 💼 Other
 

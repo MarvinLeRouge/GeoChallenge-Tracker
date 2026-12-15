@@ -63,7 +63,7 @@ GeoChallenge Tracker est une application web complète pour les passionnés de g
 
 ### Historique
 - Suivez l'évolution de vos challenges
-- Consultez les snapshots de progression historiques
+- Consultez les snapshots de progression historiques : ouvrez un challenge, puis "Voir l'historique" (graphique des 50 dernières évaluations, caches trouvées et manquantes par tâche, bouton "Évaluer maintenant")
 - Analysez vos tendances
 
 ## Profil utilisateur

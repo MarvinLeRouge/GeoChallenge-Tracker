@@ -63,7 +63,7 @@ GeoChallenge Tracker is a full web application for geocaching enthusiasts. It le
 
 ### History
 - Track how your challenges evolve
-- View historical progress snapshots
+- View historical progress snapshots: open a challenge, then "Voir l'historique" (chart of the last 50 evaluations, found and missing caches per task, "Évaluer maintenant" button)
 - Analyze your trends
 
 ## User profile

@@ -99,3 +99,38 @@ export interface ImportResponse {
   challenges_stats?: Record<string, number | string>;
   sync_stats?: Record<string, number | string>;
 }
+
+/** Agrégat global d'un snapshot de progression */
+export interface ProgressAggregate {
+  percent: number;
+  tasks_done: number;
+  tasks_total: number;
+  checked_at: string;
+}
+
+/** Progression d'une tâche dans un snapshot */
+export interface TaskProgress {
+  task_id: string;
+  order: number;
+  title: string | null;
+  supported_for_progress: boolean;
+  min_count: number;
+  current_count: number;
+  percent: number;
+  notes: string[];
+  estimated_completion_at: string | null;
+}
+
+/** Snapshot complet (GET /my/challenges/:id/progress -> latest) */
+export interface ProgressSnapshot {
+  id: string | null;
+  checked_at: string;
+  aggregate: ProgressAggregate;
+  tasks: TaskProgress[];
+}
+
+/** Réponse de GET /my/challenges/:id/progress (history triée du plus récent au plus ancien, sans latest) */
+export interface ProgressResponse {
+  latest: ProgressSnapshot | null;
+  history: { checked_at: string; aggregate: ProgressAggregate }[];
+}

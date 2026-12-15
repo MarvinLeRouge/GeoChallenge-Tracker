@@ -93,6 +93,13 @@
           >
             {{ evaluating ? "Évaluation…" : "Évaluer la progression" }}
           </button>
+          <RouterLink
+            :to="{ name: 'uc-progress', params: { ucId: id } }"
+            class="mt-2 ml-4 text-xs text-blue-600 hover:underline dark:text-blue-400"
+            data-testid="progress-link"
+          >
+            Voir l'historique
+          </RouterLink>
         </div>
 
         <!-- Actions statut -->

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { mount, flushPromises } from "@vue/test-utils";
+import { mount, flushPromises, config } from "@vue/test-utils";
 
 const mockFetchDetail = vi.hoisted(() => vi.fn());
 const mockGet = vi.hoisted(() => vi.fn());
@@ -58,6 +58,13 @@ vi.mock("@heroicons/vue/24/outline", () => {
 });
 
 import Details from "@/pages/userChallenges/Details.vue";
+
+config.global.stubs = {
+  RouterLink: {
+    props: ["to"],
+    template: '<a :data-to="JSON.stringify(to)"><slot /></a>',
+  },
+};
 
 const makeUc = (overrides = {}) =>
   ({
@@ -264,6 +271,16 @@ describe("Details", () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain("computed: completed");
+  });
+
+  it("links to the progress page of the challenge", async () => {
+    const wrapper = mount(Details);
+    await flushPromises();
+    const link = wrapper.find('[data-testid="progress-link"]');
+    expect(JSON.parse(link.attributes("data-to") as string)).toEqual({
+      name: "uc-progress",
+      params: { ucId: "uc1" },
+    });
   });
 
   it("navigates back on Retour click", async () => {

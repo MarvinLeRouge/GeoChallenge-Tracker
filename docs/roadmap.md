@@ -84,7 +84,7 @@
 | My challenges | Batch PATCH challenges | 🔧 BACKLOG | `my_challenges.py:109` |
 | Auth | Reset password | ✅ Done (FEAT-005) | `auth.py` |
 | Cache search | Search by filter (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
-| Progress | Progress page (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
+| Progress | Progress page (frontend) | ✅ Done (FEAT-006) | `Progress.vue` |
 | Targets | Per-challenge targets page (frontend) | ❌ `_NotImplemented` | `router/index.ts` |
 
 ---
@@ -187,7 +187,9 @@
 
 ## Epic 3: Challenges & progress
 
-### 3.1 "Progress" page (frontend) ❌ 🔴 `L`
+### 3.1 "Progress" page (frontend) ✅ 🔴 `L`
+
+**Done (FEAT-006):** `Progress.vue` on `/my/challenges/:ucId/progress` (linked from the challenge details): global bar, SVG chart of the last 50 evaluations with an accessible data table, per-task table (found / missing / % / estimated end), "Evaluate now" button. `useProgress` composable, no new endpoint.
 
 **Context:** The `/my/challenges/:id/progress` route points to `_NotImplemented.vue`. The progress API routes (`GET`, `POST /evaluate`, `POST /new/progress`) are functional.
 
@@ -554,7 +556,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 |---|---------|------|------|
 | 1 | ~~Password reset~~ ✅ | 1.1 | M |
 | 2 | Asynchronous GPX import | 2.1 | XL |
-| 3 | Progress page (frontend) | 3.1 | L |
+| 3 | ~~Progress page (frontend)~~ ✅ | 3.1 | L |
 | 4 | Targets page (frontend) (🔧 global view done, per-challenge view remaining) | 3.2 | L |
 | 5 | ~~Backend API tests~~ ✅ done | 7.1 | L |
 | 6 | Structured logging | 7.4 | M |
@@ -666,3 +668,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 
 - [x] FEAT-005 - Password reset: emailed one-time link (hashed token, 1 hour), forgot and reset password pages, sessions issued before the reset can no longer be refreshed
 - [x] FIX-015 - Put the "request a new link" and "back to login" links of the password reset pages on their own line (the reset page link wrapped next to the button)
+
+## Section 15 - Challenges
+
+- [x] FEAT-006 - Progress page: completion chart over time, per-task found and missing counts, evaluate now button (`useProgress`)

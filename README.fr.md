@@ -348,7 +348,7 @@ Synthèse par priorité issue de la roadmap complète (voir [`docs/roadmap.fr.md
 ### 🔴 Critique
 - ✅ Reset de mot de passe (`/auth/forgot-password`, `/auth/reset-password`, FEAT-005)
 - Import GPX asynchrone (Celery + Redis, l'import actuel est synchrone et peut timeout sur les gros fichiers)
-- Page Progression (frontend) : API prête, page encore un placeholder
+- ✅ Page Progression (`/my/challenges/:id/progress` : graphique de complétion, manquants par tâche, FEAT-006)
 - Page Targets (frontend) : la vue globale `/my/targets` est livrée, seule la vue par challenge reste un placeholder
 - Logging structuré (remplacer les `print()`, ajouter des IDs de corrélation de requête)
 - Séparation config dev/prod (un seul `.env` utilisé pour les deux aujourd'hui)
