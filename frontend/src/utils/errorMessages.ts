@@ -6,7 +6,6 @@
 export const ERROR_MESSAGES: Record<string, string> = {
   // Auth and accounts
   ADMIN_ONLY: "Action réservée aux administrateurs.",
-  NOT_AUTHENTICATED: "Vous devez être connecté.",
   INVALID_CREDENTIALS: "Identifiant ou mot de passe incorrect.",
   MISSING_CREDENTIALS: "Identifiant et mot de passe requis.",
   UNVERIFIED_USER:
