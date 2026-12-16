@@ -14,7 +14,8 @@ services:
       - ../shared/uploads:/app/uploads
       - ../shared/geo-admin:/app/data/admin
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      # Python instead of curl (dropped from the image for its CVEs); urlopen raises on HTTP >= 400
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=4)"]
       interval: 30s
       timeout: 5s
       retries: 5

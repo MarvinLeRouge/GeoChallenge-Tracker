@@ -35,10 +35,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 
-# ca-certificates: root CA for TLS (Mongo Atlas). curl: docker-compose healthcheck.
+# ca-certificates: root CA for TLS (Mongo Atlas). No curl: the healthcheck uses Python.
 # dist-upgrade: pulls in available OS security patches.
 RUN apt-get update && apt-get dist-upgrade -y \
-    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && apt-get install -y --no-install-recommends ca-certificates \
     && update-ca-certificates \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
