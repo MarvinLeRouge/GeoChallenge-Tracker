@@ -63,7 +63,6 @@ class TaskProgressItemOut(BaseModel):
         current_count (int): Current measurement.
         percent (float): Progress (0–100, rounded to 1 decimal).
         notes (list[str]): Diagnostics.
-        evaluated_in_ms (int): Evaluation duration.
         last_evaluated_at (datetime | None): Last evaluation.
         updated_at (datetime | None): Server last update.
         created_at (datetime | None): Creation date.
@@ -86,7 +85,6 @@ class TaskProgressItemOut(BaseModel):
 
     # diagnostics
     notes: list[str] = Field(default_factory=list)
-    evaluated_in_ms: int = Field(default=0, ge=0)
 
     # projection
     start_found_at: dt.datetime | None = None

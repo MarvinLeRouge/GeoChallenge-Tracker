@@ -39,12 +39,12 @@ def _env(name: str) -> str:
     return os.environ.get(name, "").strip()
 
 
-def scrub_event(event: Event, hint: Hint) -> Event:
+def scrub_event(event: Event, _hint: Hint) -> Event:
     """Safety net on top of SENTRY_DATA_COLLECTION: drops request data and breadcrumbs.
 
     Args:
         event: Event about to be sent.
-        hint: Sentry hint (unused).
+        _hint: Sentry hint (unused, required by the before_send signature).
 
     Returns:
         The same event, without request body, headers, cookies, query string,
@@ -84,7 +84,7 @@ def init_error_tracking() -> bool:
         data_collection=SENTRY_DATA_COLLECTION,
         traces_sample_rate=0.0,
         before_send=scrub_event,
-        before_breadcrumb=lambda crumb, hint: None,
+        before_breadcrumb=lambda _crumb, _hint: None,
     )
 
     return True
