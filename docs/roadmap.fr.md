@@ -654,6 +654,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] CI-006 - Un seul déploiement à la fois (groupe concurrency), pour que deux merges rapprochés ne suppriment plus les conteneurs l'un de l'autre
 - [x] CHORE-015 - Mettre à jour l'outillage frontend : TypeScript 6.0, Vite 8, Vue Router 5, @eslint/js 10, retirer l'override esbuild
 - [x] CHORE-016 - Bloquer les versions majeures de leaflet.markercluster dans Dependabot (les types de la 2.0 visent Leaflet 2, encore en bêta)
+- [x] CHORE-017 - Retirer curl de l'image backend (4 CVE HIGH, utilisé uniquement par le healthcheck), le healthcheck de prod appelle désormais `/health` en Python
 - [x] DOCS-001 - Ajouter le badge qualité Engineering-Radar (score global auto-évalué) aux README, avec un lien vers le rapport public
 
 ## Section 11 - Localisation

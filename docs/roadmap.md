@@ -653,6 +653,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] CI-006 - Run one deploy at a time (concurrency group), so close merges no longer remove each other's containers
 - [x] CHORE-015 - Update the frontend toolchain: TypeScript 6.0, Vite 8, Vue Router 5, @eslint/js 10, drop the esbuild override
 - [x] CHORE-016 - Hold leaflet.markercluster majors in Dependabot (2.0 types target Leaflet 2, still beta)
+- [x] CHORE-017 - Drop curl from the backend image (4 HIGH CVEs, only used by the healthcheck), the prod healthcheck now calls `/health` with Python
 - [x] DOCS-001 - Add the Engineering-Radar quality badge (self-assessed global score) to the READMEs, linked to the public report
 
 ## Section 11 - Localization
