@@ -147,7 +147,7 @@ class StatusCalculator:
         valid_statuses = ["pending", "accepted", "dismissed", "completed"]
 
         # Verify that the new status is valid
-        if new_status and new_status not in valid_statuses:
+        if new_status is not None and new_status not in valid_statuses:
             return False, f"Invalid status: {new_status}"
 
         # If computed_status is completed, downgrading is not allowed

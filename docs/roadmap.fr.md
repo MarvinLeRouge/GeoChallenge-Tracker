@@ -676,6 +676,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] FIX-015 - Placer les liens "demander un nouveau lien" et "retour à la connexion" des pages de reset sur leur propre ligne (le lien de la page de reset se coupait à côté du bouton)
 - [x] FIX-016 - Refuser les changements de statut sur un challenge complété (l'API les acceptait alors que l'interface ne propose aucune action, `current_status` n'était jamais lu)
 - [x] FIX-017 - Ne transmettre que les champs présents dans le body du PATCH d'un user challenge (un champ absent arrivait au service en `None` et était supprimé : enregistrer les notes effaçait le statut, changer le statut effaçait les notes), et refuser un statut null explicite
+- [x] FIX-018 - Refuser un statut vide sur le patch d'un user challenge (`""` est falsy et passait la vérification de validité), documenter les règles de statut (null, vide, inconnu)
 
 ## Section 15 - Challenges
 

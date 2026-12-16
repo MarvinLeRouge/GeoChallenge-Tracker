@@ -200,6 +200,7 @@ To regenerate locally, run `npm run changelog`.
 - *(progress)* Handle route changes, stale responses and dates on the progress page (FEAT-006)
 - *(user-challenges)* Forward only the fields present in a patch body
 - *(user-challenges)* Reject status changes on a completed challenge
+- *(user-challenges)* Reject an empty status string on patch
 
 ### 💼 Other
 
