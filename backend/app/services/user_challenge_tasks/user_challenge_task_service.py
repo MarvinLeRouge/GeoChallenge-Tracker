@@ -82,7 +82,6 @@ class UserChallengeTaskService:
                     "expression": exp_out,
                     "constraints": d.get("constraints", {}),
                     "status": d.get("status"),  # optional in TaskOut
-                    "metrics": d.get("metrics"),
                     "progress": d.get("progress"),
                     "last_evaluated_at": d.get("last_evaluated_at"),
                     "updated_at": d.get("updated_at"),
@@ -169,7 +168,6 @@ class UserChallengeTaskService:
                 "expression": expr_canonical,  # store canonical form
                 "constraints": item.get("constraints", {}),
                 "status": item.get("status") or "todo",
-                "metrics": item.get("metrics", {}),
                 "notes": item.get("notes"),
                 "last_evaluated_at": None,
                 "created_at": now,
@@ -192,7 +190,6 @@ class UserChallengeTaskService:
                     "expression": d.get("expression"),  # already canonical
                     "constraints": d.get("constraints", {}),
                     "status": d.get("status"),
-                    "metrics": d.get("metrics"),
                     "progress": d.get("progress"),
                     "last_evaluated_at": d.get("last_evaluated_at"),
                     "updated_at": d.get("updated_at"),

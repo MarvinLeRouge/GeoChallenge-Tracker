@@ -64,7 +64,6 @@ class TaskOut(BaseModel):
         expression (TaskExpression): AST.
         constraints (dict[str, Any]): Constraints.
         status (str | None): Manual status.
-        metrics (dict[str, Any] | None): Metrics.
         progress (dict[str, Any] | None): Current snapshot.
         last_evaluated_at (datetime | None): Last evaluation.
         updated_at (datetime | None): Last update.
@@ -77,7 +76,6 @@ class TaskOut(BaseModel):
     expression: TaskExpression
     constraints: dict[str, Any]
     status: str | None = None
-    metrics: dict[str, Any] | None = None
     progress: dict[str, Any] | None = None
     start_found_at: dt.datetime | None = None
     completed_at: dt.datetime | None = None
