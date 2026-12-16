@@ -98,6 +98,12 @@ class TestValidateStatusTransition:
         assert ok is False
         assert "Invalid status" in err
 
+    def test_empty_status_string_rejected(self):
+        # FIX-018: "" is falsy and slipped past the validity check
+        ok, err = StatusCalculator.validate_status_transition("pending", "", None)
+        assert ok is False
+        assert err == "Invalid status: "
+
     def test_downgrade_from_computed_completed_rejected(self):
         ok, err = StatusCalculator.validate_status_transition("completed", "pending", "completed")
         assert ok is False
