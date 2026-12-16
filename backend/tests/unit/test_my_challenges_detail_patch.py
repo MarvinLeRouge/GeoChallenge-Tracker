@@ -124,3 +124,35 @@ class TestPatchUc:
                 )
 
         assert response.status_code == 404
+
+
+class TestPatchUcForwardsOnlySentFields:
+    """FIX-017: a field missing from the body must not reach the service (it would be unset)."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("body", "expected_patch_data"),
+        [
+            ({"notes": "x"}, {"notes": "x"}),
+            ({"status": "accepted"}, {"status": "accepted"}),
+            ({"notes": None}, {"notes": None}),
+            ({}, {}),
+            (
+                {"notes": "x", "override_reason": "r"},
+                {"notes": "x", "override_reason": "r"},
+            ),
+        ],
+    )
+    async def test_forwards_only_fields_present_in_body(self, body, expected_patch_data):
+        uc_id = ObjectId()
+        updated = {"id": uc_id, "status": "accepted", "effective_status": "accepted"}
+        fake_patch = AsyncMock(return_value=(True, None, updated))
+        with patch.object(my_challenges_module, "patch_user_challenge", new=fake_patch):
+            app = _make_app()
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.patch(f"/my/challenges/{uc_id}", json=body)
+
+        assert response.status_code == 200
+        assert fake_patch.await_args.kwargs["patch_data"] == expected_patch_data

@@ -45,6 +45,9 @@ class UserChallengeValidator:
             return True, None
 
         new_status = patch_data["status"]
+        # status is a required lifecycle field: a null would $unset it
+        if new_status is None:
+            return False, "status cannot be null"
         is_valid, error_msg = self.status_calculator.validate_status_transition(
             current_uc.get("status"),
             new_status,
