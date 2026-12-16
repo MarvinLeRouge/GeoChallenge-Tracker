@@ -671,6 +671,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 
 - [x] FEAT-005 - Password reset: emailed one-time link (hashed token, 1 hour), forgot and reset password pages, sessions issued before the reset can no longer be refreshed
 - [x] FIX-015 - Put the "request a new link" and "back to login" links of the password reset pages on their own line (the reset page link wrapped next to the button)
+- [x] FIX-016 - Reject status changes on a completed user challenge (the API accepted them although the UI offers no action, `current_status` was never read)
 
 ## Section 15 - Challenges
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from app.services.user_challenges.status_calculator import StatusCalculator
 
 
@@ -108,6 +110,18 @@ class TestValidateStatusTransition:
     def test_none_new_status_is_valid(self):
         ok, err = StatusCalculator.validate_status_transition("accepted", None, None)
         assert ok is True
+
+    @pytest.mark.parametrize("new_status", ["pending", "accepted", "dismissed"])
+    def test_change_rejected_when_manually_completed(self, new_status):
+        ok, err = StatusCalculator.validate_status_transition("completed", new_status, None)
+        assert ok is False
+        assert err == "Cannot change status of a completed challenge"
+
+    @pytest.mark.parametrize("new_status", ["completed", None])
+    def test_no_change_allowed_when_manually_completed(self, new_status):
+        ok, err = StatusCalculator.validate_status_transition("completed", new_status, None)
+        assert ok is True
+        assert err is None
 
 
 class TestDetermineOverrideLogic:
