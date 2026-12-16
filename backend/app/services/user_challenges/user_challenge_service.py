@@ -128,56 +128,6 @@ class UserChallengeService:
 
         return True, None, updated_uc
 
-    async def bulk_update_status(
-        self,
-        user_id: ObjectId,
-        uc_ids: list[ObjectId],
-        new_status: str,
-    ) -> dict[str, Any]:
-        """Update the status of multiple UserChallenges.
-
-        Args:
-            user_id: User identifier.
-            uc_ids: List of UserChallenge identifiers.
-            new_status: New status to apply.
-
-        Returns:
-            dict: Bulk operation result.
-        """
-        # Validation
-        is_valid, error_msg, valid_ids = await self.validator.validate_bulk_operation(
-            user_id, uc_ids, new_status
-        )
-        if not is_valid:
-            return {"success": False, "error": error_msg, "updated": 0}
-
-        # Prepare the update
-        now = utcnow()
-        update_doc = {
-            "status": new_status,
-            "updated_at": now,
-        }
-
-        # Add status-specific fields
-        if new_status == "completed":
-            update_doc["manual_override"] = True
-            update_doc["override_reason"] = "Manual completion"
-            update_doc["overridden_at"] = now
-            # Create a progress snapshot
-            update_doc["progress"] = self.status_calculator.create_progress_snapshot(100.0)
-
-        # Apply the bulk update
-        coll_ucs = self.db.user_challenges
-        result = await coll_ucs.update_many(
-            {"_id": {"$in": valid_ids}, "user_id": user_id}, {"$set": update_doc}
-        )
-
-        return {
-            "success": True,
-            "updated": result.modified_count,
-            "requested": len(valid_ids),
-        }
-
     async def reset_user_challenge(
         self, user_id: ObjectId, uc_id: ObjectId
     ) -> tuple[bool, str | None]:

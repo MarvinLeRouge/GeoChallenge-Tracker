@@ -638,6 +638,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] REFACTOR-004 - Delete the remaining dead backend symbols (target preview DTOs, SuccessResponse, TokenPair, RefreshTokenRequest, unused D/T matrix constants, logger alias)
 - [x] REFACTOR-005 - Delete the dead `_current_user_id` and `find_nested_array_orphans` helpers, the unused `PatchTaskItem` model and the never-read `evaluated_in_ms` progress field, prefix the Sentry callback parameters required only by their signature (`_hint`, `_crumb`)
 - [x] REFACTOR-006 - Delete the never-filled `metrics` task field and the never-emitted `NOT_AUTHENTICATED` error code (backend enum and frontend message)
+- [x] REFACTOR-007 - Delete the uncalled `bulk_update_status` service method and its `validate_bulk_operation` validator (no route used them, and they passed a status where the validator expected an operation)
 - [x] CI-003 - Let the changelog bot PR trigger CI (dispatched CI run on the bot branch, no PAT needed)
 - [x] FIX-009 - Point the Swagger token URL at the /api-prefixed login route (Authorize returned 405)
 - [x] CHORE-012 - Migrate from motor to the PyMongo async API before 2027-05-14 (plan in ADR 0010)
