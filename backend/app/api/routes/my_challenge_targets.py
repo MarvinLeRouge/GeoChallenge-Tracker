@@ -50,21 +50,6 @@ def _as_objid(v: Any) -> ObjectId:
     return ObjectId(str(v))
 
 
-def _current_user_id(current_user: dict) -> ObjectId:
-    """Extracts the ObjectId of the current user, or raises 401 if absent.
-
-    Args:
-        current_user (dict): Authenticated user.
-
-    Returns:
-        ObjectId: User identifier.
-    """
-    uid = current_user.get("_id")
-    if not uid:
-        raise AppError(status_code=401, code=ErrorCode.NOT_AUTHENTICATED, detail="Unauthenticated.")
-    return _as_objid(uid)
-
-
 async def _resolve_lat_lon(
     user_id: ObjectId, lat: float | None, lon: float | None
 ) -> tuple[float, float]:

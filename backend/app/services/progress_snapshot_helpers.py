@@ -97,7 +97,6 @@ def _build_done_override_snapshot(
         "current_count": min_count,
         "percent": 100.0,
         "notes": ["user override: done"],
-        "evaluated_in_ms": 0,
         "last_evaluated_at": now(),
         "updated_at": t.get("updated_at"),
         "created_at": t.get("created_at"),
@@ -135,7 +134,6 @@ def _build_unsupported_snapshot(
         "current_count": 0,
         "percent": 0.0,
         "notes": notes,
-        "evaluated_in_ms": 0,
         "last_evaluated_at": now(),
         "updated_at": t.get("updated_at"),
         "created_at": t.get("created_at"),
@@ -219,7 +217,6 @@ def _build_supported_snapshot(
     aggregate_target: int | None,
     aggregate_unit: str | None,
     notes: list[str],
-    ms: int,
 ) -> dict[str, Any]:
     """Build the snapshot for a fully evaluated, supported task.
 
@@ -236,7 +233,6 @@ def _build_supported_snapshot(
         aggregate_target (int | None): Aggregate target.
         aggregate_unit (str | None): Aggregate unit label.
         notes (list[str]): Compilation notes/warnings.
-        ms (int): Evaluation duration in milliseconds.
 
     Returns:
         dict: Task snapshot.
@@ -262,7 +258,6 @@ def _build_supported_snapshot(
             }
         ),
         "notes": notes,
-        "evaluated_in_ms": ms,
         "last_evaluated_at": now(),
         "updated_at": t.get("updated_at"),
         "created_at": t.get("created_at"),

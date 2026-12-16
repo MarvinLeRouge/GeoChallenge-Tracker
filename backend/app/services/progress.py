@@ -262,9 +262,7 @@ async def _evaluate_supported_task(
     Returns:
         dict: Task snapshot.
     """
-    tic = utcnow()
     current = await progress_aggregates._count_found_caches_matching(user_id, match_caches)
-    ms = int((utcnow() - tic).total_seconds() * 1000)
 
     bounded = min(current, min_count) if min_count > 0 else current
     count_percent = (100.0 * (bounded / min_count)) if min_count > 0 else 100.0
@@ -300,7 +298,6 @@ async def _evaluate_supported_task(
         aggregate_target,
         aggregate_unit,
         notes,
-        ms,
     )
 
 

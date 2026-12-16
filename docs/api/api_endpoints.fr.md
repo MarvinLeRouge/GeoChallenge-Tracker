@@ -216,6 +216,7 @@ Toutes les erreurs utilisent la même enveloppe :
 ### Mise à jour unitaire
 - **URL** : `PATCH /my/challenges/{uc_id}`
 - **Body** : `{ "status"?: "pending"|"accepted"|"dismissed"|"completed", "notes"?: "string", "override_reason"?: "string" }`
+- **Règles** : `400` si on change le statut d'un challenge complété (renvoyer `completed` reste autorisé), ou si un challenge auto-complété repasse en `pending` ou `dismissed`
 
 ### Calendar challenge
 - **URL** : `GET /my/challenges/basics/calendar`

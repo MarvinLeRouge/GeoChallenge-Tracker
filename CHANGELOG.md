@@ -199,6 +199,7 @@ To regenerate locally, run `npm run changelog`.
 - *(auth)* Put the reset pages' secondary links on their own line (FIX-015)
 - *(progress)* Handle route changes, stale responses and dates on the progress page (FEAT-006)
 - *(user-challenges)* Forward only the fields present in a patch body
+- *(user-challenges)* Reject status changes on a completed challenge
 
 ### 💼 Other
 
@@ -334,6 +335,9 @@ To regenerate locally, run `npm run changelog`.
 - *(backend)* Use the shared upload reader in the caches upload route
 - *(domain)* Delete the 11 unused domain model modules
 - *(backend)* Delete the remaining dead backend symbols
+- *(backend)* Delete a dead helper and prefix unused sentry callback params
+- *(backend)* Delete the unused PatchTaskItem model
+- *(backend)* Delete a dead cleanup helper and the never-read evaluated_in_ms field
 
 ### 📚 Documentation
 

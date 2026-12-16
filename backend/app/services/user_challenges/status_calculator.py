@@ -154,6 +154,10 @@ class StatusCalculator:
         if computed_status == "completed" and new_status in ["pending", "dismissed"]:
             return False, "Cannot change status of auto-completed challenge"
 
+        # completed is a terminal status: only a no-op (None or "completed") is accepted
+        if current_status == "completed" and new_status not in (None, "completed"):
+            return False, "Cannot change status of a completed challenge"
+
         return True, None
 
     @staticmethod

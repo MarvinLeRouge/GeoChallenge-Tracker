@@ -637,6 +637,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] REFACTOR-002 - Fusionner le lecteur d'upload en double dans caches.py
 - [x] REFACTOR-003 - Supprimer les 11 modules de modèles de domaine inutilisés (jamais importés, signalés par vulture dans le critère code mort d'Engineering-Radar)
 - [x] REFACTOR-004 - Supprimer les derniers symboles backend morts (DTO de prévisualisation des cibles, SuccessResponse, TokenPair, RefreshTokenRequest, constantes inutilisées de la matrice D/T, alias de logger)
+- [x] REFACTOR-005 - Supprimer les helpers morts `_current_user_id` et `find_nested_array_orphans`, le modèle inutilisé `PatchTaskItem` et le champ de progression jamais lu `evaluated_in_ms`, préfixer les paramètres des callbacks Sentry imposés par leur signature (`_hint`, `_crumb`)
 - [x] CI-003 - Faire déclencher la CI par la PR du bot changelog (run de CI déclenché par dispatch sur la branche du bot, sans PAT)
 - [x] FIX-009 - Faire pointer l'URL de jeton du Swagger vers la route de connexion préfixée /api (Authorize renvoyait 405)
 - [x] CHORE-012 - Migrer de motor vers l'API async de PyMongo avant le 2027-05-14 (plan dans l'ADR 0010)
@@ -671,6 +672,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 
 - [x] FEAT-005 - Reset de mot de passe : lien à usage unique envoyé par email (token haché, 1 heure), pages mot de passe oublié et nouveau mot de passe, les sessions émises avant le reset ne peuvent plus être rafraîchies
 - [x] FIX-015 - Placer les liens "demander un nouveau lien" et "retour à la connexion" des pages de reset sur leur propre ligne (le lien de la page de reset se coupait à côté du bouton)
+- [x] FIX-016 - Refuser les changements de statut sur un challenge complété (l'API les acceptait alors que l'interface ne propose aucune action, `current_status` n'était jamais lu)
 - [x] FIX-017 - Ne transmettre que les champs présents dans le body du PATCH d'un user challenge (un champ absent arrivait au service en `None` et était supprimé : enregistrer les notes effaçait le statut, changer le statut effaçait les notes), et refuser un statut null explicite
 
 ## Section 15 - Challenges
