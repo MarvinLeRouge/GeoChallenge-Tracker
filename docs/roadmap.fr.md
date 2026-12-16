@@ -639,6 +639,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] REFACTOR-004 - Supprimer les derniers symboles backend morts (DTO de prévisualisation des cibles, SuccessResponse, TokenPair, RefreshTokenRequest, constantes inutilisées de la matrice D/T, alias de logger)
 - [x] REFACTOR-005 - Supprimer les helpers morts `_current_user_id` et `find_nested_array_orphans`, le modèle inutilisé `PatchTaskItem` et le champ de progression jamais lu `evaluated_in_ms`, préfixer les paramètres des callbacks Sentry imposés par leur signature (`_hint`, `_crumb`)
 - [x] REFACTOR-006 - Supprimer le champ de tâche `metrics` jamais rempli et le code d'erreur `NOT_AUTHENTICATED` jamais émis (enum backend et message frontend)
+- [x] REFACTOR-007 - Supprimer la méthode de service `bulk_update_status` jamais appelée et son validateur `validate_bulk_operation` (aucune route ne les utilisait, et ils passaient un statut là où le validateur attendait une opération)
 - [x] CI-003 - Faire déclencher la CI par la PR du bot changelog (run de CI déclenché par dispatch sur la branche du bot, sans PAT)
 - [x] FIX-009 - Faire pointer l'URL de jeton du Swagger vers la route de connexion préfixée /api (Authorize renvoyait 405)
 - [x] CHORE-012 - Migrer de motor vers l'API async de PyMongo avant le 2027-05-14 (plan dans l'ADR 0010)

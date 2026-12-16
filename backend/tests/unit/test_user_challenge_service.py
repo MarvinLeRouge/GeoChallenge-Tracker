@@ -122,61 +122,6 @@ class TestPatchUserChallenge:
 
 
 # ---------------------------------------------------------------------------
-# bulk_update_status
-# ---------------------------------------------------------------------------
-
-
-class TestBulkUpdateStatus:
-    @pytest.mark.asyncio
-    async def test_returns_error_when_validation_fails(self):
-        service = _make_service()
-        service.validator = AsyncMock()
-        service.validator.validate_bulk_operation = AsyncMock(
-            return_value=(False, "Bad request", None)
-        )
-
-        result = await service.bulk_update_status(ObjectId(), [], "accepted")
-        assert result["success"] is False
-        assert result["error"] == "Bad request"
-
-    @pytest.mark.asyncio
-    async def test_bulk_update_accepted_status(self):
-        user_id = ObjectId()
-        uc_ids = [ObjectId()]
-
-        db = _make_db()
-        db.user_challenges.update_many = AsyncMock(return_value=MagicMock(modified_count=1))
-
-        service = _make_service(db)
-        service.validator = AsyncMock()
-        service.validator.validate_bulk_operation = AsyncMock(return_value=(True, None, uc_ids))
-
-        result = await service.bulk_update_status(user_id, uc_ids, "accepted")
-        assert result["success"] is True
-        assert result["updated"] == 1
-
-    @pytest.mark.asyncio
-    async def test_bulk_update_completed_adds_snapshot(self):
-        user_id = ObjectId()
-        uc_ids = [ObjectId()]
-
-        db = _make_db()
-        db.user_challenges.update_many = AsyncMock(return_value=MagicMock(modified_count=1))
-
-        service = _make_service(db)
-        service.validator = AsyncMock()
-        service.validator.validate_bulk_operation = AsyncMock(return_value=(True, None, uc_ids))
-
-        result = await service.bulk_update_status(user_id, uc_ids, "completed")
-        assert result["success"] is True
-
-        call_args = db.user_challenges.update_many.call_args[0]
-        update_doc = call_args[1]["$set"]
-        assert update_doc["manual_override"] is True
-        assert "progress" in update_doc
-
-
-# ---------------------------------------------------------------------------
 # reset_user_challenge
 # ---------------------------------------------------------------------------
 

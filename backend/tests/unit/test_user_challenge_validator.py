@@ -24,57 +24,6 @@ def _make_validator(find_one_result=None, count_documents_result=0):
 
 
 # ---------------------------------------------------------------------------
-# validate_bulk_operation — structural checks (no DB needed for failure paths)
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_bulk_empty_list_invalid():
-    validator = _make_validator()
-    ok, err, valid_ids = await validator.validate_bulk_operation(_UID, [], "dismiss")
-    assert ok is False
-    assert "No UserChallenge" in err
-    assert valid_ids == []
-
-
-@pytest.mark.asyncio
-async def test_bulk_too_many_ids():
-    validator = _make_validator()
-    ids = [ObjectId() for _ in range(101)]
-    ok, err, valid_ids = await validator.validate_bulk_operation(_UID, ids, "dismiss")
-    assert ok is False
-    assert "max 100" in err
-
-
-@pytest.mark.asyncio
-async def test_bulk_invalid_operation():
-    validator = _make_validator()
-    ok, err, _ = await validator.validate_bulk_operation(_UID, [_UCID], "fly_to_moon")
-    assert ok is False
-    assert "Invalid operation" in err
-
-
-@pytest.mark.asyncio
-async def test_bulk_valid():
-    validator = _make_validator(count_documents_result=2)
-    ids = [ObjectId(), ObjectId()]
-    ok, err, valid_ids = await validator.validate_bulk_operation(_UID, ids, "accept")
-    assert ok is True
-    assert err is None
-    assert valid_ids == ids
-
-
-@pytest.mark.asyncio
-async def test_bulk_count_mismatch():
-    """Some IDs not found or not owned."""
-    validator = _make_validator(count_documents_result=1)
-    ids = [ObjectId(), ObjectId()]
-    ok, err, _ = await validator.validate_bulk_operation(_UID, ids, "dismiss")
-    assert ok is False
-    assert "not found or not owned" in err
-
-
-# ---------------------------------------------------------------------------
 # validate_patch_operation
 # ---------------------------------------------------------------------------
 

@@ -197,46 +197,6 @@ class UserChallengeValidator:
         current_uc = await self._get_user_challenge(user_id, uc_id)
         return current_uc is not None
 
-    async def validate_bulk_operation(
-        self,
-        user_id: ObjectId,
-        uc_ids: list[ObjectId],
-        operation_type: str,
-    ) -> tuple[bool, str | None, list[ObjectId]]:
-        """Validate a bulk operation on UserChallenges.
-
-        Args:
-            user_id: User identifier.
-            uc_ids: List of UserChallenge identifiers.
-            operation_type: Operation type ('dismiss', 'accept', 'reset').
-
-        Returns:
-            tuple: (is_valid, error_message, valid_uc_ids).
-        """
-        if not uc_ids:
-            return False, "No UserChallenge IDs provided", []
-
-        if len(uc_ids) > 100:
-            return False, "Too many UserChallenges (max 100)", []
-
-        valid_operations = {"dismiss", "accept", "reset", "complete"}
-        if operation_type not in valid_operations:
-            return False, f"Invalid operation: {operation_type}", []
-
-        # Verify that all UCs belong to the user
-        coll_ucs = self.db.user_challenges
-        existing_count = await coll_ucs.count_documents(
-            {
-                "_id": {"$in": uc_ids},
-                "user_id": user_id,
-            }
-        )
-
-        if existing_count != len(uc_ids):
-            return False, "Some UserChallenges not found or not owned", []
-
-        return True, None, uc_ids
-
     async def get_patch_dependencies(self, user_id: ObjectId, uc_id: ObjectId) -> dict[str, Any]:
         """Retrieve the dependencies needed for a patch operation.
 
