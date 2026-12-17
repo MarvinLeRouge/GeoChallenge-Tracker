@@ -122,6 +122,12 @@ Modified files:
 
 ---
 
+## Pull requests
+
+- Title: `type(scope): summary (TYPE-NNN)`, the Conventional Commits summary plus the roadmap task ID, 72 characters at most.
+- Description: the sections of `.github/pull_request_template.md`, in order: `Summary`, `After merge` (only when there are manual steps), `Test plan`.
+- One task per pull request.
+
 ## Code style
 
 - **Backend:** enforced by `ruff` (lint + format) and `mypy` (type checking). Run `ruff check backend/ && ruff format --check backend/ && mypy backend/` before pushing

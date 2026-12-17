@@ -656,6 +656,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] CHORE-016 - Bloquer les versions majeures de leaflet.markercluster dans Dependabot (les types de la 2.0 visent Leaflet 2, encore en bêta)
 - [x] CHORE-017 - Retirer curl de l'image backend (4 CVE HIGH, utilisé uniquement par le healthcheck), le healthcheck de prod appelle désormais `/health` en Python
 - [x] DOCS-001 - Ajouter le badge qualité Engineering-Radar (score global auto-évalué) aux README, avec un lien vers le rapport public
+- [x] CHORE-018 - Modèle de pull request standard et règle de titre de PR dans CONTRIBUTING
 
 ## Section 11 - Localisation
 
