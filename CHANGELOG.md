@@ -535,3 +535,4 @@ To regenerate locally, run `npm run changelog`.
 - *(frontend)* Drop a dead initial assignment flagged by eslint 10 (CHORE-015)
 - *(deploy)* Run one deploy at a time (CI-006)
 - *(docker)* Drop curl from the backend image
+- *(github)* Adopt the standard pull request template (CHORE-018)
