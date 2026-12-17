@@ -243,6 +243,9 @@ To regenerate locally, run `npm run changelog`.
 - *(deps)* Bump lxml in /backend in the minor-and-patch group
 - *(deps-dev)* Bump cross-spawn from 7.0.6 to 7.1.2
 - *(deps)* Bump the minor-and-patch group across 1 directory with 2 updates
+- *(deps)* Bump the minor-and-patch group across 1 directory with 22 updates
+- *(deps)* Bump the minor-and-patch group across 1 directory with 8 updates
+- *(deps)* Bump the actions group across 1 directory with 2 updates
 
 ### 🚜 Refactor
 
