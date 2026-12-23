@@ -351,6 +351,7 @@ To regenerate locally, run `npm run changelog`.
 - *(frontend)* Use the shared cache search in the bbox page
 - *(frontend)* Use the shared cache search in the radius page
 - *(frontend)* Extract the map recenter target choice
+- *(frontend)* Split target plotting into marker and fit helpers
 
 ### 📚 Documentation
 
