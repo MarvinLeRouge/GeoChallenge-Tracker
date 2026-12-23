@@ -162,6 +162,23 @@ function pretty(k: string) {
   return k.replaceAll("_", " ");
 }
 
+function httpErrorMessage(status: number, detail: string | undefined): string {
+  if (status === 400) return detail || "Fichier GPX/ZIP invalide ou mal formé.";
+  if (status === 413)
+    return detail || "Fichier trop volumineux (limite dépassée).";
+  return detail ?? (status ? `Erreur ${status}` : "Import impossible.");
+}
+
+function importErrorMessage(e: unknown): string {
+  if (!isAxiosError(e)) return "Import impossible.";
+  if (e.response)
+    return httpErrorMessage(e.response.status, apiErrorMessage(e));
+  // Network error - likely a 413 that was converted to network error by Vite proxy
+  if (e.code === "ERR_NETWORK" || e.code === "ECONNRESET")
+    return "Fichier trop volumineux (connexion réinitialisée).";
+  return apiErrorMessage(e) || e.message;
+}
+
 async function submit() {
   if (!file.value) return;
   loading.value = true;
@@ -180,12 +197,10 @@ async function submit() {
         source_type: sourceType.value,
       },
       headers: { "Content-Type": "multipart/form-data" },
-      onUploadProgress: (p) => {
-        if (p.total) {
-          // Only update progress if no error has occurred
-          if (!error.value) {
-            progress.value = Math.round((p.loaded / p.total) * 100);
-          }
+      onUploadProgress: ({ loaded, total }) => {
+        // Only update progress if no error has occurred
+        if (total && !error.value) {
+          progress.value = Math.round((loaded / total) * 100);
         }
       },
     });
@@ -195,34 +210,7 @@ async function submit() {
       description: "Vos données ont été mises à jour.",
     });
   } catch (e: unknown) {
-    // Check if it's an Axios error with response
-    if (isAxiosError(e) && e.response) {
-      // HTTP error with response
-      const status = e.response.status;
-      const detail = apiErrorMessage(e);
-
-      if (status === 400) {
-        error.value = detail || "Fichier GPX/ZIP invalide ou mal formé.";
-      } else if (status === 413) {
-        error.value = detail || "Fichier trop volumineux (limite dépassée).";
-      } else {
-        error.value =
-          detail ?? (status ? `Erreur ${status}` : "Import impossible.");
-      }
-    } else if (
-      isAxiosError(e) &&
-      (e.code === "ERR_NETWORK" || e.code === "ECONNRESET")
-    ) {
-      // Network error - likely a 413 that was converted to network error by Vite proxy
-      error.value = "Fichier trop volumineux (connexion réinitialisée).";
-    } else {
-      // Other error types
-      const detail = isAxiosError(e)
-        ? apiErrorMessage(e) || e.message
-        : "Import impossible.";
-      error.value = detail;
-    }
-
+    error.value = importErrorMessage(e);
     toast.error("Import échoué", { description: error.value });
   } finally {
     loading.value = false;

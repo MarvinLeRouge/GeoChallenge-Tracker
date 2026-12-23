@@ -346,6 +346,7 @@ To regenerate locally, run `npm run changelog`.
 - *(user-challenges)* Delete the uncalled bulk_update_status and its validator
 - *(frontend)* Split the cache popup renderer into small helpers
 - *(frontend)* Move the register error mapping out of submit
+- *(frontend)* Move the gpx import error mapping out of submit
 
 ### 📚 Documentation
 
