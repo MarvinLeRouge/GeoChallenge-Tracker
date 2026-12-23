@@ -28,7 +28,7 @@
     "@lucide/vue": "^1.89.0",
     "@sentry/vue": "^11.26.0",
     "axios": "^1.22.0",
-    "flowbite": "^3.1.2",
+    "flowbite": "^5.0.0",
     "leaflet": "^1.9.4",
     "leaflet-draw": "^1.0.4",
     "leaflet.markercluster": "^1.5.3",
