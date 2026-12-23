@@ -657,6 +657,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] CHORE-017 - Drop curl from the backend image (4 HIGH CVEs, only used by the healthcheck), the prod healthcheck now calls `/health` with Python
 - [x] DOCS-001 - Add the Engineering-Radar quality badge (self-assessed global score) to the READMEs, linked to the public report
 - [x] CHORE-018 - Standard pull request template and PR title rule in CONTRIBUTING
+- [x] CHORE-019 - Dependabot waits 7 days before proposing a newly published version (`cooldown` on every ecosystem), against malicious or unstable releases pulled in on day one; security updates are not delayed
 
 ## Section 11 - Localization
 
