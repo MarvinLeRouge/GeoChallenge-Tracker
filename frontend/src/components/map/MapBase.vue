@@ -104,19 +104,24 @@ function init() {
 
 let recentered = false;
 
+// priorité au prop center, sinon user.location, sinon rien
+function recenterTarget(): [number, number] | null {
+  const fromProp = props.center;
+  if (fromProp && Number.isFinite(fromProp[0]) && Number.isFinite(fromProp[1]))
+    return fromProp;
+  const fromUser = auth.user?.location;
+  if (
+    fromUser &&
+    Number.isFinite(fromUser.lat) &&
+    Number.isFinite(fromUser.lon)
+  )
+    return [fromUser.lat, fromUser.lon];
+  return null;
+}
+
 function tryRecenterOnce() {
   if (!map || recentered) return;
-  // priorité au prop center, sinon user.location, sinon rien
-  const fromProp = props.center;
-  const fromUser = auth.user?.location;
-  const target =
-    fromProp && Number.isFinite(fromProp[0]) && Number.isFinite(fromProp[1])
-      ? fromProp
-      : fromUser &&
-          Number.isFinite(fromUser.lat) &&
-          Number.isFinite(fromUser.lon)
-        ? ([fromUser.lat, fromUser.lon] as [number, number])
-        : null;
+  const target = recenterTarget();
 
   if (target) {
     // reset: a same-zoom setView pans with panBy, which rounds the offset to whole pixels

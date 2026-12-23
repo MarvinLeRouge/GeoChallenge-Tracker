@@ -350,6 +350,7 @@ To regenerate locally, run `npm run changelog`.
 - *(frontend)* Add a shared paginated cache search composable
 - *(frontend)* Use the shared cache search in the bbox page
 - *(frontend)* Use the shared cache search in the radius page
+- *(frontend)* Extract the map recenter target choice
 
 ### 📚 Documentation
 
