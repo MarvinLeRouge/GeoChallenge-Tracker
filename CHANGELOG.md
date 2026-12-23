@@ -201,6 +201,7 @@ To regenerate locally, run `npm run changelog`.
 - *(user-challenges)* Forward only the fields present in a patch body
 - *(user-challenges)* Reject status changes on a completed challenge
 - *(user-challenges)* Reject an empty status string on patch
+- *(frontend)* Remove the dead map click handler of the radius search
 
 ### 💼 Other
 

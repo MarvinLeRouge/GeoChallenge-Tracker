@@ -4,7 +4,6 @@
       <MapBase
         ref="mapRef"
         @ready="onMapReady"
-        @click="onMapClick"
         @pick="onMapPick"
         @center-changed="onCenterChanged"
       />
@@ -164,7 +163,7 @@ function startPick() {
   const inst = mapRef.value;
   if (typeof inst?.enablePick === "function") {
     inst.enablePick(); // active le mode pick côté MapBase (curseur/réticule)
-    picking.value = true; // on garde ta logique existante pour onMapClick
+    picking.value = true; // shows the hint until MapBase emits pick
   }
 }
 
@@ -176,11 +175,6 @@ function onMapPick(p: { lat: number; lng: number }) {
 function onMapReady(m: L.Map) {
   map = m;
   attachCluster(map);
-}
-function onMapClick(e: L.LeafletMouseEvent) {
-  if (!picking.value) return;
-  picking.value = false;
-  setCenter(e.latlng);
 }
 function onCenterChanged(payload: {
   lat: number;

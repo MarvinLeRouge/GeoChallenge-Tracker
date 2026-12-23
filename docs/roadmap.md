@@ -679,6 +679,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] FIX-016 - Reject status changes on a completed user challenge (the API accepted them although the UI offers no action, `current_status` was never read)
 - [x] FIX-017 - Forward only the fields present in the PATCH body of a user challenge (a missing field reached the service as `None` and was unset: saving notes dropped the status, changing the status dropped the notes), and reject an explicit null status
 - [x] FIX-018 - Reject an empty status string on a user challenge patch (`""` is falsy and slipped past the validity check), document the status rules (null, empty, unknown)
+- [x] FIX-019 - Remove the dead map click handler of the radius search page: MapBase emits no `click`, so the listener got the native browser event, without `latlng`, and crashed when a click reached it in pick mode (reported by Sentry)
 
 ## Section 15 - Challenges
 
