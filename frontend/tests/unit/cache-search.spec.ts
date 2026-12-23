@@ -101,6 +101,19 @@ describe("useCacheSearch", () => {
     expect(s.loading.value).toBe(false);
   });
 
+  it("prefers the API error detail, and stringifies a non-Error rejection", async () => {
+    const s = setup();
+    s.fetchPage
+      .mockRejectedValueOnce({ response: { data: { detail: "Bad bbox" } } })
+      .mockRejectedValueOnce("offline");
+    await s.search();
+    await s.search();
+    expect(mockToastError.mock.calls.map((c) => c[1].description)).toEqual([
+      "Bad bbox",
+      "offline",
+    ]);
+  });
+
   it("reset starts over from page 1 and forgets the caches already seen", async () => {
     const s = setup(
       { items: [cache("a")], page: 1, nb_pages: 1 },
