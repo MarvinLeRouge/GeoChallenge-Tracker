@@ -84,6 +84,7 @@ vi.mock("@/components/map/MapBase.vue", () => ({
   },
 }));
 
+const mockBindTooltip = vi.hoisted(() => vi.fn());
 const capturedLayerHandlers = vi.hoisted(
   () => new Map<string, Record<string, (e: unknown) => void>>(),
 );
@@ -97,7 +98,7 @@ vi.mock("leaflet", () => ({
           if (options?.style) options.style(feature);
           if (options?.onEachFeature) {
             const mockLayer = {
-              bindTooltip: vi.fn(),
+              bindTooltip: mockBindTooltip,
               bringToFront: vi.fn(),
               setStyle: vi.fn(),
               getBounds: vi.fn().mockReturnValue("mock-bounds"),
@@ -160,6 +161,44 @@ describe("ZonesExplorer - Country view", () => {
 
     expect(mockGet).toHaveBeenCalledWith("/geo/FR/adm1.geojson");
     expect(mockFetchZones).toHaveBeenCalledWith(1, "FR", []);
+  });
+
+  it("labels each zone tooltip with its name or code and a pluralized count", async () => {
+    mockFetchCountries.mockResolvedValueOnce([{ code: "FR", name: "France" }]);
+    mockFetchZones.mockResolvedValueOnce([
+      { code: "FR", name: "France", cache_count: 12 },
+    ]);
+    mockGetResponses.set("/geo/FR/adm1.geojson", {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { code: "84", nom: "ARA" },
+          geometry: null,
+        },
+        { type: "Feature", properties: { code: "93" }, geometry: null },
+        { type: "Feature", properties: { code: "11" }, geometry: null },
+        { type: "Feature", properties: {}, geometry: null },
+      ],
+    });
+    mockFetchZones.mockResolvedValueOnce([
+      { code: "FR-84", name: "ARA", cache_count: 1 },
+      { code: "FR-93", name: "PACA", cache_count: 1234 },
+    ]);
+
+    const wrapper = mount(ZonesExplorer);
+    await flushPromises();
+    await wrapper
+      .find('[data-testid="world-found-group"] button')
+      .trigger("click");
+    await flushPromises();
+
+    expect(mockBindTooltip.mock.calls.map((c) => c[0])).toEqual([
+      "<strong>ARA</strong><br/>1 cache",
+      `<strong>FR-93</strong><br/>${(1234).toLocaleString("fr-FR")} caches`,
+      "<strong>FR-11</strong><br/>0 cache",
+      "<strong>?</strong><br/>0 cache",
+    ]);
   });
 
   it("shows a not-available message when the geojson 404s", async () => {

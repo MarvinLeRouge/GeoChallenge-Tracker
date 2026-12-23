@@ -474,6 +474,7 @@ To regenerate locally, run `npm run changelog`.
 - *(user-stats)* Cover the cache type stats error path
 - *(router)* Cover every lazy route loader and the remaining guard branches (FEAT-005)
 - *(frontend)* Cover every register error branch
+- *(frontend)* Cover the zone tooltip label and plural
 
 ### ⚙️ Miscellaneous Tasks
 
