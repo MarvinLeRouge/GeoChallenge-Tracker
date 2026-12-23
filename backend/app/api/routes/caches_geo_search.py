@@ -130,7 +130,7 @@ async def within_bbox(
     page, page_size, skip = _clamp_pagination(page, page_size)
 
     if compact:
-        pipeline = [
+        pipeline: list[dict[str, Any]] = [
             {"$match": q},
             {"$sort": dict(order)},
             {"$skip": skip},
