@@ -344,6 +344,15 @@ To regenerate locally, run `npm run changelog`.
 - *(backend)* Delete a dead cleanup helper and the never-read evaluated_in_ms field
 - Delete the never-filled metrics task field and the never-emitted NOT_AUTHENTICATED code
 - *(user-challenges)* Delete the uncalled bulk_update_status and its validator
+- *(frontend)* Split the cache popup renderer into small helpers
+- *(frontend)* Move the register error mapping out of submit
+- *(frontend)* Move the gpx import error mapping out of submit
+- *(frontend)* Add a shared paginated cache search composable
+- *(frontend)* Use the shared cache search in the bbox page
+- *(frontend)* Use the shared cache search in the radius page
+- *(frontend)* Extract the map recenter target choice
+- *(frontend)* Split target plotting into marker and fit helpers
+- *(frontend)* Extract the zone tooltip html builder
 
 ### 📚 Documentation
 
@@ -418,6 +427,7 @@ To regenerate locally, run `npm run changelog`.
 - *(adr)* Plan the migration from motor to the pymongo async api
 - Sync docs with the maintenance and localization work
 - *(readme)* Add the engineering-radar quality badge (DOCS-001)
+- *(roadmap)* Add and tick REFACTOR-008
 
 ### 🎨 Styling
 
@@ -463,6 +473,9 @@ To regenerate locally, run `npm run changelog`.
 - *(coverage)* Close per-file coverage gaps
 - *(user-stats)* Cover the cache type stats error path
 - *(router)* Cover every lazy route loader and the remaining guard branches (FEAT-005)
+- *(frontend)* Cover every register error branch
+- *(frontend)* Cover the zone tooltip label and plural
+- *(frontend)* Cover the cache search error message fallbacks
 
 ### ⚙️ Miscellaneous Tasks
 

@@ -258,6 +258,15 @@ async function fetchGeoJson(path: string): Promise<GeoJsonFetchResult> {
   }
 }
 
+function zoneTooltipHtml(
+  zoneName: string | undefined,
+  zoneCode: string | null,
+  count: number,
+): string {
+  const plural = count > 1 ? "s" : "";
+  return `<strong>${zoneName ?? zoneCode ?? "?"}</strong><br/>${count.toLocaleString("fr-FR")} cache${plural}`;
+}
+
 function removeChoropleth() {
   if (choroplethLayer && leafletMap) {
     leafletMap.removeLayer(choroplethLayer);
@@ -314,11 +323,14 @@ async function renderChoropleth(
     onEachFeature(feature, layer) {
       const featureCode = feature?.properties?.code as string | undefined;
       const zoneCode = featureCode ? `${country}-${featureCode}` : null;
-      const zoneName = feature?.properties?.nom as string | undefined;
       const count = zoneCode ? (countMap.get(zoneCode) ?? 0) : 0;
 
       layer.bindTooltip(
-        `<strong>${zoneName ?? zoneCode ?? "?"}</strong><br/>${count.toLocaleString("fr-FR")} cache${count > 1 ? "s" : ""}`,
+        zoneTooltipHtml(
+          feature?.properties?.nom as string | undefined,
+          zoneCode,
+          count,
+        ),
         { sticky: true, opacity: 0.9 },
       );
 

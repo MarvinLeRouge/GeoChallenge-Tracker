@@ -78,8 +78,8 @@ import { useRouter } from "vue-router";
 import api from "@/api/http";
 import { toast } from "vue-sonner";
 import { isAxiosError } from "axios";
-import type { FastAPIValidationItem } from "@/types/http";
-import { getDetail } from "@/utils/http";
+import type { FastAPIErrorDetail, FastAPIValidationItem } from "@/types/http";
+import { detailToText, getDetail } from "@/utils/http";
 
 const router = useRouter();
 const username = ref(""),
@@ -91,6 +91,45 @@ const canSubmit = computed(
 );
 const loading = ref(false);
 const error = ref("");
+
+type RegisterError = { title: string; message: string };
+
+function isPasswordItem(x: FastAPIValidationItem): boolean {
+  return (
+    (Array.isArray(x.loc) && x.loc.includes("password")) ||
+    /password|mot de passe/i.test(x.msg ?? "")
+  );
+}
+
+function validationError(detail: FastAPIErrorDetail): RegisterError {
+  const items: FastAPIValidationItem[] = Array.isArray(detail) ? detail : [];
+  return {
+    title: items.some(isPasswordItem)
+      ? "Sécurité du mot de passe"
+      : "Champs invalides",
+    message: detailToText(detail) || "Veuillez corriger les champs.",
+  };
+}
+
+function registerError(e: unknown): RegisterError {
+  const status = isAxiosError(e) ? e.response?.status : undefined;
+  const detail = isAxiosError(e) ? getDetail(e.response?.data) : undefined;
+  if (status === 422) return validationError(detail);
+  if (status === 400)
+    return {
+      title: "Sécurité du mot de passe",
+      message: detailToText(detail) || "Mot de passe trop faible.",
+    };
+  if (status === 409)
+    return {
+      title: "Inscription impossible",
+      message: "Nom d’utilisateur ou email déjà utilisés.",
+    };
+  return {
+    title: "Erreur",
+    message: typeof detail === "string" ? detail : "Inscription impossible.",
+  };
+}
 
 async function submit() {
   if (!canSubmit.value) {
@@ -110,45 +149,9 @@ async function submit() {
     toast.success("Compte créé. Vérifie ton email (lien valable 24h).");
     router.replace("/login");
   } catch (e: unknown) {
-    const status = isAxiosError(e) ? e.response?.status : undefined;
-    const data = isAxiosError(e) ? e.response?.data : undefined;
-    const detail = isAxiosError(e) ? getDetail(data) : undefined;
-
-    // util: transforme detail FastAPI (liste) en texte — sans any
-    const toText = (d: unknown): string => {
-      if (typeof d === "string") return d;
-      if (Array.isArray(d))
-        return d
-          .map((x) => x.msg ?? "")
-          .filter(Boolean)
-          .join("\n");
-      return "";
-    };
-
-    if (status === 422) {
-      const txt = toText(detail);
-      const items: FastAPIValidationItem[] = Array.isArray(detail)
-        ? detail
-        : [];
-      const isPwd = items.some(
-        (x) =>
-          (Array.isArray(x.loc) && x.loc.includes("password")) ||
-          /password|mot de passe/i.test(x.msg ?? ""),
-      );
-      const title = isPwd ? "Sécurité du mot de passe" : "Champs invalides";
-      error.value = txt || "Veuillez corriger les champs.";
-      toast.error(title, { description: error.value });
-    } else if (status === 400) {
-      error.value = toText(detail) || "Mot de passe trop faible.";
-      toast.error("Sécurité du mot de passe", { description: error.value });
-    } else if (status === 409) {
-      error.value = "Nom d’utilisateur ou email déjà utilisés.";
-      toast.error("Inscription impossible", { description: error.value });
-    } else {
-      error.value =
-        typeof detail === "string" ? detail : "Inscription impossible.";
-      toast.error("Erreur", { description: error.value });
-    }
+    const { title, message } = registerError(e);
+    error.value = message;
+    toast.error(title, { description: message });
   } finally {
     loading.value = false;
   }

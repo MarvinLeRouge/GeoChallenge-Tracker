@@ -316,25 +316,33 @@ function plotTargets(items: TargetItem[]) {
   cluster.clearLayers();
 
   for (const t of items) {
-    const loc = t.loc;
-    if (!loc) continue;
-    const { lat, lng: lon } = loc;
-    if (!isFinite(lat) || !isFinite(lon)) continue;
-
-    const icon = getIconFor(t.cache_type_code ?? undefined);
-    const marker = L.marker([lat, lon], { icon });
-    marker.bindPopup(renderTargetPopup(t), {
-      closeButton: true,
-      autoPan: true,
-    });
-    cluster.addLayer(marker);
+    const marker = targetMarker(t);
+    if (marker) cluster.addLayer(marker);
   }
 
-  if (!nearbyMode.value && map && items.length > 0) {
-    const bounds = cluster.getBounds();
-    if (bounds.isValid())
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-  }
+  if (!nearbyMode.value && items.length > 0) fitToCluster();
+}
+
+/** Marker with its popup, or null when the target has no usable location */
+function targetMarker(t: TargetItem): L.Marker | null {
+  if (!t.loc) return null;
+  const { lat, lng: lon } = t.loc;
+  if (!isFinite(lat) || !isFinite(lon)) return null;
+
+  const icon = getIconFor(t.cache_type_code ?? undefined);
+  const marker = L.marker([lat, lon], { icon });
+  marker.bindPopup(renderTargetPopup(t), {
+    closeButton: true,
+    autoPan: true,
+  });
+  return marker;
+}
+
+function fitToCluster() {
+  if (!map || !cluster) return;
+  const bounds = cluster.getBounds();
+  if (bounds.isValid())
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
 }
 
 watch(targets, (items) => plotTargets(items));
