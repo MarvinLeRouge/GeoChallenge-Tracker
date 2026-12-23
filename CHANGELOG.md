@@ -345,6 +345,7 @@ To regenerate locally, run `npm run changelog`.
 - Delete the never-filled metrics task field and the never-emitted NOT_AUTHENTICATED code
 - *(user-challenges)* Delete the uncalled bulk_update_status and its validator
 - *(frontend)* Split the cache popup renderer into small helpers
+- *(frontend)* Move the register error mapping out of submit
 
 ### 📚 Documentation
 
