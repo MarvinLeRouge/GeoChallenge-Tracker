@@ -110,15 +110,12 @@
 </template>
 
 <script setup lang="ts">
-import { apiErrorMessage } from "@/utils/http";
 import { ref, watch, computed } from "vue";
 import L from "leaflet";
 import MapBase from "@/components/map/MapBase.vue";
 import api from "@/api/http";
-import { toast } from "vue-sonner";
-import "leaflet.markercluster";
-import { getIconFor } from "@/config/cache-icon";
-import type { ApiListResponse, CacheCompact } from "@/types/caches";
+import type { CachePage } from "@/composables/useCacheSearch";
+import { useCacheSearch } from "@/composables/useCacheSearch";
 import {
   MagnifyingGlassIcon,
   NoSymbolIcon,
@@ -126,27 +123,31 @@ import {
   PlusIcon,
   CheckIcon,
 } from "@heroicons/vue/24/solid";
-import { useMapPopup } from "@/composables/useMapPopup";
-const { bindPopupToMarker, clearDetailsCache } = useMapPopup();
 
 let map: L.Map | null = null;
 let circle: L.Circle | null = null;
-let results: L.LayerGroup | null = null;
-let cluster: L.MarkerClusterGroup | null = null;
 
 const center = ref<{ lat: number; lng: number } | null>(null);
 const radiusKm = ref(10);
 const picking = ref(false);
-const loading = ref(false);
-const count = ref<number | null>(null);
 const mapRef = ref<InstanceType<typeof MapBase> | null>(null);
 const currentMapCenter = ref({ coords: "" });
-// Pagination & dedup
-const currentPage = ref(1);
-const nbPages = ref(1);
-const pageSize = ref(100);
-const seenIds = ref(new Set<string>());
-const hasMore = computed(() => currentPage.value <= nbPages.value);
+const {
+  loading,
+  count,
+  currentPage,
+  hasMore,
+  attachCluster,
+  reset,
+  search: loadNextPage,
+  clearDetailsCache,
+} = useCacheSearch(async (page) => {
+  const { lat, lng } = center.value!;
+  const { data } = await api.get<CachePage>("/caches/within-radius", {
+    params: { page, lat, lon: lng, radius_km: radiusKm.value },
+  });
+  return data;
+});
 
 const isDisabled = computed(
   () => loading.value || !center.value || !radiusKm.value || !hasMore.value,
@@ -174,12 +175,7 @@ function onMapPick(p: { lat: number; lng: number }) {
 
 function onMapReady(m: L.Map) {
   map = m;
-  cluster = L.markerClusterGroup({
-    showCoverageOnHover: false,
-    spiderfyOnMaxZoom: true,
-    disableClusteringAtZoom: 15,
-    maxClusterRadius: 60,
-  }).addTo(map);
+  attachCluster(map);
 }
 function onMapClick(e: L.LeafletMouseEvent) {
   if (!picking.value) return;
@@ -196,13 +192,9 @@ function onCenterChanged(payload: {
 }
 
 function setCenter(latlng: L.LatLng) {
-  // AJOUT: reset pagination & dédup quand le centre change
-  currentPage.value = 1;
-  nbPages.value = 1;
-  seenIds.value.clear();
+  // new center: start over from page 1 with an empty map
+  reset();
   clearDetailsCache();
-  // on repart propre: on vide le cluster si tu souhaites recommencer l’accumulation
-  cluster?.clearLayers();
   center.value = { lat: latlng.lat, lng: latlng.lng };
   drawCircle();
 }
@@ -215,73 +207,14 @@ function drawCircle() {
   }).addTo(map);
 }
 watch(radiusKm, () => {
-  // AJOUT: repartir propre si on change de rayon
-  currentPage.value = 1;
-  nbPages.value = 1;
-  seenIds.value.clear();
-  cluster?.clearLayers();
+  // new radius: start over from page 1 with an empty map
+  reset();
   drawCircle();
 });
 
 async function search() {
   if (!center.value) return;
-  loading.value = true;
-  count.value = null;
-  try {
-    const page = currentPage.value;
-    const { lat, lng } = center.value;
-    const radius_km = radiusKm.value;
-    const { data } = await api.get<ApiListResponse<CacheCompact>>(
-      "/caches/within-radius",
-      { params: { page, lat, lon: lng, radius_km } },
-    );
-    results?.clearLayers();
-
-    if (data.page !== undefined) {
-      currentPage.value = data.page + 1;
-    }
-    if (data.nb_pages !== undefined) {
-      nbPages.value = data.nb_pages;
-    }
-    if (data.page_size !== undefined) {
-      pageSize.value = data.page_size;
-    }
-
-    if (Array.isArray(data?.items)) {
-      const fresh = data.items.filter((c: CacheCompact) => {
-        const id = c._id;
-        if (!id) return false;
-        if (seenIds.value.has(id)) return false;
-        seenIds.value.add(id);
-        return true;
-      });
-
-      fresh.forEach((c: CacheCompact) => {
-        if (isFinite(c.lat) && isFinite(c.lon)) {
-          const marker = L.marker([c.lat, c.lon], {
-            icon: getIconFor(c.type?.code),
-          });
-          if (c._id) bindPopupToMarker(c._id, marker);
-          cluster!.addLayer(marker);
-        }
-      });
-      count.value =
-        typeof data.total === "number"
-          ? data.total
-          : Array.isArray(data.items)
-            ? data.items.length
-            : 0;
-    } else {
-      count.value = 0;
-    }
-    drawCircle();
-  } catch (e: unknown) {
-    const detail = apiErrorMessage(e);
-    const msg = e instanceof Error ? e.message : String(e);
-    toast.error("Erreur de recherche", { description: detail || msg });
-  } finally {
-    loading.value = false;
-  }
+  if (await loadNextPage()) drawCircle();
 }
 
 function formatDM(value: number, isLat: boolean): string {
