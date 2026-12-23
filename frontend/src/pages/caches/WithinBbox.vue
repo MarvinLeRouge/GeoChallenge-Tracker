@@ -93,15 +93,12 @@
 </template>
 
 <script setup lang="ts">
-import { apiErrorMessage } from "@/utils/http";
 import { ref, computed } from "vue";
 import L from "leaflet";
 import MapBase from "@/components/map/MapBase.vue";
 import api from "@/api/http";
-import { toast } from "vue-sonner";
-import "leaflet.markercluster";
-import { getIconFor } from "@/config/cache-icon";
-import type { ApiListResponse, CacheCompact } from "@/types/caches";
+import type { CachePage } from "@/composables/useCacheSearch";
+import { useCacheSearch } from "@/composables/useCacheSearch";
 import {
   MagnifyingGlassIcon,
   NoSymbolIcon,
@@ -109,33 +106,43 @@ import {
   PlusIcon,
   CheckIcon,
 } from "@heroicons/vue/24/solid";
-import { useMapPopup } from "@/composables/useMapPopup";
-const { bindPopupToMarker, clearDetailsCache } = useMapPopup();
 
 let map: L.Map | null = null;
 let moveHandler: ((e: L.LeafletMouseEvent) => void) | null = null;
 let rect: L.Rectangle | null = null;
-let results: L.LayerGroup | null = null;
-let cluster: L.MarkerClusterGroup | null = null;
 
 type Pt = { lat: number; lng: number };
 const cornerA = ref<Pt | null>(null);
 const cornerB = ref<Pt | null>(null);
 const picking = ref<"idle" | "first" | "second">("idle");
 const bbox = ref<[number, number, number, number] | null>(null); // [minLat, minLng, maxLat, maxLng]
-const loading = ref(false);
-const count = ref<number | null>(null);
 const mapRef = ref<InstanceType<typeof MapBase> | null>(null);
 const hasBbox = computed(
   () =>
     bbox.value !== null && Array.isArray(bbox.value) && bbox.value.length === 4,
 );
-// Pagination & dédup (AJOUT)
-const currentPage = ref(1);
-const nbPages = ref(1);
-const pageSize = ref(100);
-const seenIds = ref(new Set<string>());
-const hasMore = computed(() => currentPage.value <= nbPages.value);
+const {
+  loading,
+  count,
+  currentPage,
+  hasMore,
+  attachCluster,
+  reset,
+  search: loadNextPage,
+  clearDetailsCache,
+} = useCacheSearch(async (page) => {
+  const [south, west, north, east] = bbox.value!;
+  const { data } = await api.get<CachePage>("/caches/within-bbox", {
+    params: {
+      page,
+      min_lat: south,
+      min_lon: west,
+      max_lat: north,
+      max_lon: east,
+    },
+  });
+  return data;
+});
 
 const isDisabled = computed(
   () => loading.value || !hasBbox.value || !hasMore.value,
@@ -164,10 +171,7 @@ function onMapPick(p: { lat: number; lng: number }) {
   if (!map) return;
 
   if (picking.value === "first") {
-    currentPage.value = 1;
-    nbPages.value = 1;
-    seenIds.value.clear();
-    cluster?.clearLayers();
+    reset();
     clearDetailsCache();
 
     cornerA.value = { lat: p.lat, lng: p.lng };
@@ -200,77 +204,12 @@ function onMapPick(p: { lat: number; lng: number }) {
 
 function onMapReady(m: L.Map) {
   map = m;
-  cluster = L.markerClusterGroup({
-    showCoverageOnHover: false,
-    spiderfyOnMaxZoom: true,
-    disableClusteringAtZoom: 15,
-    maxClusterRadius: 60,
-  }).addTo(map);
+  attachCluster(map);
 }
 
 async function search() {
   if (!hasBbox.value) return;
-  loading.value = true;
-  count.value = null;
-  try {
-    const [south, west, north, east] = bbox.value!;
-    const page = currentPage.value;
-    const { data } = await api.get<ApiListResponse<CacheCompact>>(
-      "/caches/within-bbox",
-      {
-        params: {
-          page,
-          min_lat: south,
-          min_lon: west,
-          max_lat: north,
-          max_lon: east,
-        },
-      },
-    );
-    if (data.page !== undefined) {
-      currentPage.value = data.page + 1;
-    }
-    if (data.nb_pages !== undefined) {
-      nbPages.value = data.nb_pages;
-    }
-    if (data.page_size !== undefined) {
-      pageSize.value = data.page_size;
-    }
-    results?.clearLayers();
-
-    if (Array.isArray(data?.items)) {
-      const fresh = data.items.filter((c: CacheCompact) => {
-        const id = c._id;
-        if (!id) return false;
-        if (seenIds.value.has(id)) return false;
-        seenIds.value.add(id);
-        return true;
-      });
-      fresh.forEach((c: CacheCompact) => {
-        if (isFinite(c.lat) && isFinite(c.lon)) {
-          const marker = L.marker([c.lat, c.lon], {
-            icon: getIconFor(c.type?.code),
-          });
-          if (c._id) bindPopupToMarker(c._id, marker);
-          cluster!.addLayer(marker);
-        }
-      });
-      count.value =
-        typeof data.total === "number"
-          ? data.total
-          : Array.isArray(data.items)
-            ? data.items.length
-            : 0;
-    } else {
-      count.value = 0;
-    }
-  } catch (e: unknown) {
-    const detail = apiErrorMessage(e);
-    const msg = e instanceof Error ? e.message : String(e);
-    toast.error("Erreur de recherche", { description: detail || msg });
-  } finally {
-    loading.value = false;
-  }
+  await loadNextPage();
 }
 
 function formatDM(value: number, isLat: boolean): string {

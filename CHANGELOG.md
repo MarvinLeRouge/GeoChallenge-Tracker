@@ -348,6 +348,7 @@ To regenerate locally, run `npm run changelog`.
 - *(frontend)* Move the register error mapping out of submit
 - *(frontend)* Move the gpx import error mapping out of submit
 - *(frontend)* Add a shared paginated cache search composable
+- *(frontend)* Use the shared cache search in the bbox page
 
 ### 📚 Documentation
 
