@@ -6,6 +6,8 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     versioning-strategy: "lockfile-only"
     groups:
       minor-and-patch:
@@ -17,6 +19,8 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     ignore:
       # typescript-eslint caps its typescript peer range; lift once it supports the next major
       - dependency-name: "typescript"
@@ -40,6 +44,8 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     ignore:
       # a Python version change is a deliberate task (.python-version, requires-python, uv.lock)
       - dependency-name: "python"
@@ -54,6 +60,8 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     ignore:
       # Node majors follow package.json engines and CI node-version, changed together on purpose
       - dependency-name: "node"
@@ -68,6 +76,8 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     groups:
       # One weekly PR for every action bump, majors included
       actions:

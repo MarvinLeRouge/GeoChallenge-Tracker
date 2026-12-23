@@ -658,6 +658,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] CHORE-017 - Retirer curl de l'image backend (4 CVE HIGH, utilisé uniquement par le healthcheck), le healthcheck de prod appelle désormais `/health` en Python
 - [x] DOCS-001 - Ajouter le badge qualité Engineering-Radar (score global auto-évalué) aux README, avec un lien vers le rapport public
 - [x] CHORE-018 - Modèle de pull request standard et règle de titre de PR dans CONTRIBUTING
+- [x] CHORE-019 - Dependabot attend 7 jours avant de proposer une version tout juste publiée (`cooldown` sur chaque écosystème), contre les versions malveillantes ou instables reprises dès le premier jour ; les mises à jour de sécurité ne sont pas retardées
 
 ## Section 11 - Localisation
 
