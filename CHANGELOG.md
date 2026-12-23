@@ -473,6 +473,7 @@ To regenerate locally, run `npm run changelog`.
 - *(coverage)* Close per-file coverage gaps
 - *(user-stats)* Cover the cache type stats error path
 - *(router)* Cover every lazy route loader and the remaining guard branches (FEAT-005)
+- *(frontend)* Cover every register error branch
 
 ### ⚙️ Miscellaneous Tasks
 

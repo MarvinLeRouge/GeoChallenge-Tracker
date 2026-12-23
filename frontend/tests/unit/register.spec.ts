@@ -180,6 +180,89 @@ describe("Register", () => {
     );
   });
 
+  it.each([
+    [
+      "422 with no usable message",
+      {
+        status: 422,
+        data: { detail: [{ loc: ["body", "email"] }, { msg: "" }] },
+      },
+      "Champs invalides",
+      "Veuillez corriger les champs.",
+    ],
+    [
+      "422 with a password message but no loc",
+      { status: 422, data: { detail: [{ msg: "Mot de passe trop court" }] } },
+      "Sécurité du mot de passe",
+      "Mot de passe trop court",
+    ],
+    [
+      "422 with a string detail",
+      { status: 422, data: { detail: "bad input" } },
+      "Champs invalides",
+      "bad input",
+    ],
+    [
+      "400 without detail",
+      { status: 400, data: {} },
+      "Sécurité du mot de passe",
+      "Mot de passe trop faible.",
+    ],
+    [
+      "400 with a string detail",
+      { status: 400, data: { detail: "too weak" } },
+      "Sécurité du mot de passe",
+      "too weak",
+    ],
+    [
+      "409 conflict",
+      { status: 409, data: {} },
+      "Inscription impossible",
+      "Nom d’utilisateur ou email déjà utilisés.",
+    ],
+    [
+      "other status with a string detail",
+      { status: 503, data: { detail: "Service unavailable" } },
+      "Erreur",
+      "Service unavailable",
+    ],
+    [
+      "other status without detail",
+      { status: 500, data: {} },
+      "Erreur",
+      "Inscription impossible.",
+    ],
+  ])(
+    "maps %s to its toast and message",
+    async (_case, response, title, message) => {
+      mockIsAxiosError.mockReturnValue(true);
+      mockPost.mockRejectedValueOnce({ response });
+      const wrapper = mount(Register, {
+        global: { stubs: { RouterLink: true } },
+      });
+
+      await fillAndSubmit(wrapper);
+
+      expect(mockToastError).toHaveBeenCalledWith(title, {
+        description: message,
+      });
+      expect(wrapper.text()).toContain(message);
+    },
+  );
+
+  it("falls back to a generic message for a non-axios error", async () => {
+    mockPost.mockRejectedValueOnce(new Error("boom"));
+    const wrapper = mount(Register, {
+      global: { stubs: { RouterLink: true } },
+    });
+
+    await fillAndSubmit(wrapper);
+
+    expect(mockToastError).toHaveBeenCalledWith("Erreur", {
+      description: "Inscription impossible.",
+    });
+  });
+
   it("handles unexpected errors gracefully", async () => {
     mockIsAxiosError.mockReturnValue(true);
     mockPost.mockRejectedValueOnce({

@@ -78,8 +78,8 @@ import { useRouter } from "vue-router";
 import api from "@/api/http";
 import { toast } from "vue-sonner";
 import { isAxiosError } from "axios";
-import type { FastAPIValidationItem } from "@/types/http";
-import { getDetail } from "@/utils/http";
+import type { FastAPIErrorDetail, FastAPIValidationItem } from "@/types/http";
+import { detailToText, getDetail } from "@/utils/http";
 
 const router = useRouter();
 const username = ref(""),
@@ -94,17 +94,6 @@ const error = ref("");
 
 type RegisterError = { title: string; message: string };
 
-// FastAPI detail (string or list of validation items) as plain text
-function detailText(d: unknown): string {
-  if (typeof d === "string") return d;
-  if (Array.isArray(d))
-    return d
-      .map((x) => x.msg ?? "")
-      .filter(Boolean)
-      .join("\n");
-  return "";
-}
-
 function isPasswordItem(x: FastAPIValidationItem): boolean {
   return (
     (Array.isArray(x.loc) && x.loc.includes("password")) ||
@@ -112,13 +101,13 @@ function isPasswordItem(x: FastAPIValidationItem): boolean {
   );
 }
 
-function validationError(detail: unknown): RegisterError {
+function validationError(detail: FastAPIErrorDetail): RegisterError {
   const items: FastAPIValidationItem[] = Array.isArray(detail) ? detail : [];
   return {
     title: items.some(isPasswordItem)
       ? "Sécurité du mot de passe"
       : "Champs invalides",
-    message: detailText(detail) || "Veuillez corriger les champs.",
+    message: detailToText(detail) || "Veuillez corriger les champs.",
   };
 }
 
@@ -129,7 +118,7 @@ function registerError(e: unknown): RegisterError {
   if (status === 400)
     return {
       title: "Sécurité du mot de passe",
-      message: detailText(detail) || "Mot de passe trop faible.",
+      message: detailToText(detail) || "Mot de passe trop faible.",
     };
   if (status === 409)
     return {
