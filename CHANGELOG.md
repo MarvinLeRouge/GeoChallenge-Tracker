@@ -427,6 +427,7 @@ To regenerate locally, run `npm run changelog`.
 - *(adr)* Plan the migration from motor to the pymongo async api
 - Sync docs with the maintenance and localization work
 - *(readme)* Add the engineering-radar quality badge (DOCS-001)
+- *(roadmap)* Add and tick REFACTOR-008
 
 ### 🎨 Styling
 
