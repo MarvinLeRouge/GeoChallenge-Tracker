@@ -347,6 +347,7 @@ To regenerate locally, run `npm run changelog`.
 - *(frontend)* Split the cache popup renderer into small helpers
 - *(frontend)* Move the register error mapping out of submit
 - *(frontend)* Move the gpx import error mapping out of submit
+- *(frontend)* Add a shared paginated cache search composable
 
 ### 📚 Documentation
 
