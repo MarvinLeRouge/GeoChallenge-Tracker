@@ -202,6 +202,7 @@ To regenerate locally, run `npm run changelog`.
 - *(user-challenges)* Reject status changes on a completed challenge
 - *(user-challenges)* Reject an empty status string on patch
 - *(frontend)* Remove the dead map click handler of the radius search
+- *(backend)* Type the compact search aggregation pipeline (FIX-020)
 
 ### 💼 Other
 

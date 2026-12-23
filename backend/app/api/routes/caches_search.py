@@ -63,7 +63,7 @@ COMPACT_FIELDS = {
 }
 
 
-def _compact_lookups_and_project():
+def _compact_lookups_and_project() -> list[dict[str, Any]]:
     """$lookup/$project stages to enrich type/size (label+code) and project compact fields."""
     return [
         {
