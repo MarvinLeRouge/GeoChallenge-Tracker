@@ -344,6 +344,7 @@ To regenerate locally, run `npm run changelog`.
 - *(backend)* Delete a dead cleanup helper and the never-read evaluated_in_ms field
 - Delete the never-filled metrics task field and the never-emitted NOT_AUTHENTICATED code
 - *(user-challenges)* Delete the uncalled bulk_update_status and its validator
+- *(frontend)* Split the cache popup renderer into small helpers
 
 ### 📚 Documentation
 

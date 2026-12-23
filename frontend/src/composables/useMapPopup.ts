@@ -19,35 +19,49 @@ export type CacheDetails = {
   terrain?: number | string | null;
 };
 
-/** Rendu HTML de la popup (personnalisable) */
-function renderCachePopupHtml(d: CacheDetails) {
-  const title = sanitAnyType(d?.title);
-  const GC = sanitAnyType(d?.GC);
-  const type = sanitAnyType(d?.type?.name ?? d?.type?.code ?? "");
-  const size = sanitAnyType(d?.size?.name ?? d?.size?.code ?? "");
-  const diff = sanitAnyType(d?.difficulty);
-  const terr = sanitAnyType(d?.terrain);
+function refLabel(ref: CacheDetails["type"]): string {
+  return sanitAnyType(ref?.name ?? ref?.code ?? "");
+}
 
-  return `
-    <div class="p-2 text-sm leading-snug">
-      <div class="font-medium">
-        ${title || "(Sans titre)"} ${GC ? `<span class="text-xs text-gray-500">(${GC})</span>` : ""}
-      </div>
-      <div class="mt-1 text-xs text-gray-600">
-        ${type ? `Type : ${type}<br/>` : ""}
-        ${size ? `Taille : ${size}<br/>` : ""}
-        ${diff || terr ? `D/T : ${diff ?? "-"} / ${terr ?? "-"}<br/>` : ""}
-      </div>
-      ${
-        GC
-          ? `<div class="mt-2">
+function optionalLine(label: string, value: string): string {
+  return value ? `${label} : ${value}<br/>` : "";
+}
+
+function gcCodeBadge(GC: string): string {
+  return GC ? `<span class="text-xs text-gray-500">(${GC})</span>` : "";
+}
+
+function geocachingLink(GC: string): string {
+  return GC
+    ? `<div class="mt-2">
                <a class="text-blue-600 underline" target="_blank" rel="noopener"
                   href="https://www.geocaching.com/geocache/${GC}">
                  Ouvrir sur Geocaching
                </a>
              </div>`
-          : ""
-      }
+    : "";
+}
+
+/** Rendu HTML de la popup (personnalisable) */
+function renderCachePopupHtml(d: CacheDetails) {
+  const title = sanitAnyType(d?.title);
+  const GC = sanitAnyType(d?.GC);
+  const diff = sanitAnyType(d?.difficulty);
+  const terr = sanitAnyType(d?.terrain);
+  // sanitAnyType always returns a string: an absent D or T shows as empty, never "-"
+  const dt = diff || terr ? `D/T : ${diff} / ${terr}<br/>` : "";
+
+  return `
+    <div class="p-2 text-sm leading-snug">
+      <div class="font-medium">
+        ${title || "(Sans titre)"} ${gcCodeBadge(GC)}
+      </div>
+      <div class="mt-1 text-xs text-gray-600">
+        ${optionalLine("Type", refLabel(d?.type))}
+        ${optionalLine("Taille", refLabel(d?.size))}
+        ${dt}
+      </div>
+      ${geocachingLink(GC)}
     </div>
   `;
 }
