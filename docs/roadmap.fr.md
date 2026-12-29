@@ -660,6 +660,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] CHORE-018 - Modèle de pull request standard et règle de titre de PR dans CONTRIBUTING
 - [x] CHORE-019 - Dependabot attend 7 jours avant de proposer une version tout juste publiée (`cooldown` sur chaque écosystème), contre les versions malveillantes ou instables reprises dès le premier jour ; les mises à jour de sécurité ne sont pas retardées
 - [x] FIX-020 - Typer le pipeline d'agrégation de la recherche compacte (type de retour de `_compact_lookups_and_project`, pipeline bbox), pour que mypy 2.5 n'infère plus `list[object]` et que la mise à jour Dependabot passe
+- [x] DOCS-004 - Aligner l'introduction du README sur les autres projets du portfolio (menu de langue, titre, accroche, badges de stack et de qualité, Concept)
 
 ## Section 11 - Localisation
 
