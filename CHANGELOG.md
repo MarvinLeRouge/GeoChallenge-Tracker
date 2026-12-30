@@ -431,6 +431,7 @@ To regenerate locally, run `npm run changelog`.
 - *(readme)* Add the engineering-radar quality badge (DOCS-001)
 - *(roadmap)* Add and tick REFACTOR-008
 - *(readme)* Align introduction with the portfolio
+- *(readme)* Align sections with the portfolio
 
 ### 🎨 Styling
 

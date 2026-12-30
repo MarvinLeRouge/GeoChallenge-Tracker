@@ -10,14 +10,14 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vuedotjs&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-[![CI](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+[![CI](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions/workflows/ci.yml)
 [![Backend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/GeoChallenge-Tracker?flag=backend&label=backend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/GeoChallenge-Tracker)
 [![Frontend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/GeoChallenge-Tracker?flag=frontend&label=frontend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/GeoChallenge-Tracker)
 [![Quality](https://img.shields.io/endpoint?url=https%3A%2F%2Fradar.marvinlerouge.dev%2Fapi%2Fusers%2Fmarvinlerouge%2Frepositories%2Fgeochallenge-tracker%2Fbadge)](https://radar.marvinlerouge.dev/u/marvinlerouge/geochallenge-tracker)
 [![License](https://img.shields.io/github/license/MarvinLeRouge/GeoChallenge-Tracker?cacheSeconds=3600)](LICENSE)
 
-## Concept
+## 💡 Concept
 
 GeoChallenge Tracker is a comprehensive web application designed for geocaching enthusiasts. It allows tracking custom challenges, importing finds from GPX files, visualizing progress on maps, and getting completion statistics for challenges.
 
@@ -28,12 +28,6 @@ The application enables passionate geocachers to:
 - Get completion projections through statistics
 - Track classic challenges such as the D/T matrix and calendar challenges
 - Identify target caches to reach their goals
-
----
-
-## 🏗️ Architecture
-
-FastAPI + MongoDB backend (hexagonal layering), Vue 3 + TypeScript frontend. See [docs/architecture.md](docs/architecture.md) for the overview, [docs/architecture/backend_architecture.md](docs/architecture/backend_architecture.md) and [docs/architecture/frontend_architecture.md](docs/architecture/frontend_architecture.md) for implementation details, and [docs/adr/](docs/adr/) for architecture decision records.
 
 ---
 
@@ -66,7 +60,63 @@ FastAPI + MongoDB backend (hexagonal layering), Vue 3 + TypeScript frontend. See
 
 ---
 
-## 🧱 Technologies Used
+## 🎯 Features
+
+### Authentication & user management
+- Registration system with password validation
+- Secure JWT-based authentication
+- Email verification with confirmation codes
+- Resend verification email
+- User profile management
+
+### Cache management
+- Import GPX/ZIP files from cgeo and Pocket Queries
+- Advanced cache search with multiple filters (type, difficulty, terrain, attributes, dates, etc.)
+- Geographic search (within bounding box or radius around a point)
+- Visualization of caches on interactive map
+- Retrieval of caches by GC code or by identifier
+- **Choropleth map**: found caches per administrative zone (regions → departments drill-down)
+- **Per-type breakdown map**: choropleth map where clicking a zone shows found-cache counts broken down by all 13 cache types (including zeros), in a fixed canonical order
+
+### Challenge system
+- Automatic synchronization of user challenges
+- Tracking of challenge status (pending, accepted, dismissed, completed)
+- Bulk update of challenges
+- Detailed information for each challenge
+- Evaluation and persistence of targets for challenges
+
+### Classic challenges
+- D/T matrix verification (9x9 difficulty/terrain combinations)
+- Calendar challenge verification (365/366 days)
+- Support for type and size filters
+- Interactive visualization of results
+
+### Progress tracking
+- Real-time evaluation of progress
+- History of progress snapshots
+- Automatic calculation of first progress for new challenges
+- Visualization of progress evolution
+
+### Target identification
+- Evaluation and persistence of targets for each challenge
+- Paginated list of targets with sorting options
+- Search for targets near a specific point
+- Deletion of targets for a specific challenge
+
+### Challenge task management
+- Visualization of tasks for a challenge
+- Replacement of all tasks while preserving order
+- Validation of tasks without persistence
+
+### Maintenance and tools
+- Analysis and cleanup of orphaned records
+- Full database backup
+- Restore from backup file
+- Backfill of elevation data for caches (admin only)
+
+---
+
+## 🧱 Tech stack
 
 ### Backend
 - **FastAPI** - Modern, fast Python web framework
@@ -75,7 +125,6 @@ FastAPI + MongoDB backend (hexagonal layering), Vue 3 + TypeScript frontend. See
 - **JWT** - JSON Web Token authentication
 - **Pydantic** - Data validation and configuration management
 - **Python-Multipart** - Multipart form data handling for uploads
-- **argon2-cffi + bcrypt** - Password hashing (argon2id for new hashes, bcrypt kept to verify legacy ones)
 - **argon2-cffi** - Argon2id implementation used for password hashing
 - **bcrypt** - Kept only to verify legacy hashes, re-hashed to argon2id on login
 
@@ -93,7 +142,7 @@ FastAPI + MongoDB backend (hexagonal layering), Vue 3 + TypeScript frontend. See
 - **Lucide Vue** - Lightweight SVG icons
 - **Vite** - Development environment
 
-### DevOps & Deployment
+### DevOps & deployment
 - **Docker** - Containerization platform
 - **Docker Compose** - Tool to define and run multi-container applications
 - **Traefik** - Reverse proxy with path-based routing, in dev and prod (TLS via Let's Encrypt in prod)
@@ -110,63 +159,49 @@ FastAPI + MongoDB backend (hexagonal layering), Vue 3 + TypeScript frontend. See
 
 ---
 
-## 🎯 Features
+## 🏗️ Architecture
 
-### Authentication & User Management
-- Registration system with password validation
-- Secure JWT-based authentication
-- Email verification with confirmation codes
-- Resend verification email
-- User profile management
-
-### Cache Management
-- Import GPX/ZIP files from cgeo and Pocket Queries
-- Advanced cache search with multiple filters (type, difficulty, terrain, attributes, dates, etc.)
-- Geographic search (within bounding box or radius around a point)
-- Visualization of caches on interactive map
-- Retrieval of caches by GC code or by identifier
-- **Choropleth map**: found caches per administrative zone (regions → departments drill-down)
-- **Per-type breakdown map**: choropleth map where clicking a zone shows found-cache counts broken down by all 13 cache types (including zeros), in a fixed canonical order
-
-### Challenge System
-- Automatic synchronization of user challenges
-- Tracking of challenge status (pending, accepted, dismissed, completed)
-- Bulk update of challenges
-- Detailed information for each challenge
-- Evaluation and persistence of targets for challenges
-
-### Classic Challenges
-- D/T matrix verification (9x9 difficulty/terrain combinations)
-- Calendar challenge verification (365/366 days)
-- Support for type and size filters
-- Interactive visualization of results
-
-### Progress Tracking
-- Real-time evaluation of progress
-- History of progress snapshots
-- Automatic calculation of first progress for new challenges
-- Visualization of progress evolution
-
-### Target Identification
-- Evaluation and persistence of targets for each challenge
-- Paginated list of targets with sorting options
-- Search for targets near a specific point
-- Deletion of targets for a specific challenge
-
-### Challenge Task Management
-- Visualization of tasks for a challenge
-- Replacement of all tasks while preserving order
-- Validation of tasks without persistence
-
-### Maintenance and Tools
-- Analysis and cleanup of orphaned records
-- Full database backup
-- Restore from backup file
-- Backfill of elevation data for caches (admin only)
+FastAPI + MongoDB backend (hexagonal layering), Vue 3 + TypeScript frontend. See [docs/architecture.md](docs/architecture.md) for the overview, [docs/architecture/backend_architecture.md](docs/architecture/backend_architecture.md) and [docs/architecture/frontend_architecture.md](docs/architecture/frontend_architecture.md) for implementation details, and [docs/adr/](docs/adr/) for architecture decision records.
 
 ---
 
-## 📡 API Routes
+## 🚀 Getting started
+
+> MongoDB **must be accessible from the outside** (e.g., MongoDB Atlas)
+
+### Prerequisites
+- Docker & Docker Compose installed
+- Node.js (for frontend development)
+- A running Traefik instance attached to the external `traefik-public` Docker network, with a `web` entrypoint on port 80 (see [ADR-0004](docs/adr/0004-traefik-reverse-proxy-with-harmonized-dev-prod-routing.md))
+- `127.0.0.1 gc-tracker.marvinlerouge.local` in `/etc/hosts`
+- A `.env` file at the project root, created from `.env.example`
+
+### Development mode launch
+
+```bash
+# Build and launch services
+docker compose up --build
+
+# Frontend: http://gc-tracker.marvinlerouge.local
+# API: http://gc-tracker.marvinlerouge.local/api (Swagger UI at /api/docs)
+# Maildev (dev emails): http://localhost:1080
+```
+
+### Configuration
+
+Copy `.env.example` to `.env` at the project root and fill in every value: the backend refuses to start if a required variable is missing (database, JWT, admin account, SMTP, elevation provider, upload limits). The values you must replace with your own are:
+
+```env
+MONGODB_USER=your_mongodb_username
+MONGODB_PASSWORD=your_mongodb_password
+MONGODB_URI_TPL=mongodb+srv://[[MONGODB_USER]]:[[MONGODB_PASSWORD]]@cluster0.yourcluster.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+MONGODB_DB=your_database_name
+JWT_SECRET_KEY=your_jwt_secret_key
+```
+
+---
+
+## 📡 API
 
 ### Authentication (`/auth`)
 - `POST /auth/register` - Register a new user
@@ -252,41 +287,7 @@ FastAPI + MongoDB backend (hexagonal layering), Vue 3 + TypeScript frontend. See
 
 ---
 
-## 🐳 Installation & Launch
-
-> MongoDB **must be accessible from the outside** (e.g., MongoDB Atlas)
-
-### 📁 Prerequisites
-- Docker & Docker Compose installed
-- Node.js (for frontend development)
-- A running Traefik instance attached to the external `traefik-public` Docker network, with a `web` entrypoint on port 80 (see [ADR-0004](docs/adr/0004-traefik-reverse-proxy-with-harmonized-dev-prod-routing.md))
-- `127.0.0.1 gc-tracker.marvinlerouge.local` in `/etc/hosts`
-- A `.env` file at the project root, created from `.env.example`
-
-### ▶️ Development mode launch
-
-```bash
-# Build and launch services
-docker compose up --build
-
-# Frontend: http://gc-tracker.marvinlerouge.local
-# API: http://gc-tracker.marvinlerouge.local/api (Swagger UI at /api/docs)
-# Maildev (dev emails): http://localhost:1080
-```
-
-### 🔧 Configuration
-
-Copy `.env.example` to `.env` at the project root and fill in every value: the backend refuses to start if a required variable is missing (database, JWT, admin account, SMTP, elevation provider, upload limits). The values you must replace with your own are:
-
-```env
-MONGODB_USER=your_mongodb_username
-MONGODB_PASSWORD=your_mongodb_password
-MONGODB_URI_TPL=mongodb+srv://[[MONGODB_USER]]:[[MONGODB_PASSWORD]]@cluster0.yourcluster.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
-MONGODB_DB=your_database_name
-JWT_SECRET_KEY=your_jwt_secret_key
-```
-
-### 🧪 Running tests
+## 🧪 Testing
 
 ```bash
 # Backend unit tests
@@ -305,7 +306,7 @@ Backend integration tests (`backend/tests/integration/`) refuse any non-local Mo
 
 ---
 
-## 🔨 Build & Deployment
+## 🐳 Deployment
 
 ### Build with commit date
 
@@ -336,7 +337,7 @@ curl http://gc-tracker.marvinlerouge.local/api/version
 
 1. Develop and test your changes
 2. Commit your changes
-3. Run `./build.sh` to update the build date
+3. Run `./scripts/build.sh` to update the build date
 4. Test the application
 5. Push to GitHub
 
@@ -385,7 +386,7 @@ Priority synthesis from the full roadmap (see [`docs/roadmap.md`](docs/roadmap.m
 
 ## ✅ Recently completed
 
-### 🔒 Security hardening
+### Security hardening
 
 Full OWASP Top 10:2025 / ASVS 5.0 audit pass, all findings resolved (4 critical, 7 medium, 4 minor) - see `git log` for the individual PRs.
 
@@ -405,7 +406,7 @@ Full OWASP Top 10:2025 / ASVS 5.0 audit pass, all findings resolved (4 critical,
 - ✅ `cleanup_old_logs` used `print()` instead of the configured logger
 - ✅ A destructive full-database restore (`drop_existing=True`) needed nothing beyond a valid admin JWT (single-use confirmation key, same pattern as `db_cleanup`)
 
-### 🎨 Frontend design audit
+### Frontend design audit
 
 Dark mode, plus 5 consistency/accessibility findings, all resolved - visual conventions (color roles, typography, components) are documented in [`docs/design-system.md`](docs/design-system.md).
 
@@ -416,7 +417,7 @@ Dark mode, plus 5 consistency/accessibility findings, all resolved - visual conv
 - ✅ Leftover debug `console.log` calls in production code
 - ✅ Inconsistent loading feedback (spinner vs. plain text) between pages - unified into a single shared `LoadingIndicator` component
 
-### 📧 Email delivery migration (Brevo)
+### Email delivery migration (Brevo)
 
 Production was already configured to send via Brevo rather than the `mailhog` test catcher; the leftover dead service and a stray duplicate `MAIL_FROM` were cleaned up and real delivery was confirmed end-to-end.
 
@@ -428,7 +429,7 @@ Production was already configured to send via Brevo rather than the `mailhog` te
 
 ---
 
-## 🤝 Contribution
+## 🤝 Contributing
 
 Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, branch naming, commit convention, and code style.
 
