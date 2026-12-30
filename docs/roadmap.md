@@ -660,6 +660,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] CHORE-019 - Dependabot waits 7 days before proposing a newly published version (`cooldown` on every ecosystem), against malicious or unstable releases pulled in on day one; security updates are not delayed
 - [x] FIX-020 - Type the compact search aggregation pipeline (`_compact_lookups_and_project` return type, bbox pipeline), so mypy 2.5 no longer infers `list[object]` and the Dependabot update can pass
 - [x] DOCS-004 - Align the README introduction with the other portfolio projects (language menu, title, tagline, stack and quality badges, Concept)
+- [x] DOCS-005 - Align the README sections with the other portfolio projects (names, order, one pictogram per section)
 
 ## Section 11 - Localization
 

@@ -10,14 +10,14 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vuedotjs&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-[![CI](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+[![CI](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/GeoChallenge-Tracker/actions/workflows/ci.yml)
 [![Backend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/GeoChallenge-Tracker?flag=backend&label=backend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/GeoChallenge-Tracker)
 [![Frontend coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/GeoChallenge-Tracker?flag=frontend&label=frontend&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/GeoChallenge-Tracker)
 [![Quality](https://img.shields.io/endpoint?url=https%3A%2F%2Fradar.marvinlerouge.dev%2Fapi%2Fusers%2Fmarvinlerouge%2Frepositories%2Fgeochallenge-tracker%2Fbadge)](https://radar.marvinlerouge.dev/u/marvinlerouge/geochallenge-tracker)
 [![License](https://img.shields.io/github/license/MarvinLeRouge/GeoChallenge-Tracker?cacheSeconds=3600)](LICENSE)
 
-## Concept
+## 💡 Concept
 
 GeoChallenge Tracker est une application web complète conçue pour les passionnés de géocaching. Elle permet de suivre les challenges personnalisés, d'importer les trouvailles au format GPX, de visualiser la progression sur carte et d'obtenir des statistiques sur la complétion des défis.
 
@@ -31,13 +31,7 @@ L'application permet aux géocacheurs passionnés de :
 
 ---
 
-## 🏗️ Architecture
-
-Backend FastAPI + MongoDB (architecture en couches hexagonale), frontend Vue 3 + TypeScript. Voir [docs/architecture.fr.md](docs/architecture.fr.md) pour la vue d'ensemble, [docs/architecture/backend_architecture.fr.md](docs/architecture/backend_architecture.fr.md) et [docs/architecture/frontend_architecture.fr.md](docs/architecture/frontend_architecture.fr.md) pour les détails d'implémentation, et [docs/adr/](docs/adr/) pour le registre des décisions d'architecture.
-
----
-
-## 📸 Copes d'écran
+## 📸 Captures d'écran
 
 ### Recherche de caches
 
@@ -63,50 +57,6 @@ Backend FastAPI + MongoDB (architecture en couches hexagonale), frontend Vue 3 +
 
 #### Calendrier filtrée
 [![Calendrier filtrée](docs/screenshots/calendar-mystery.png)](docs/screenshots/calendar-mystery.png)
-
----
-
-## 🧱 Technologies utilisées
-
-### Backend
-- **FastAPI** - Framework web Python moderne et rapide
-- **MongoDB** - Base de données NoSQL pour le stockage des données
-- **PyMongo** (API async) - Pilote Python pour MongoDB
-- **JWT** - Authentication par jetons web JSON
-- **Pydantic** - Validation de données et gestion des paramètres
-- **Python-Multipart** - Gestion du multipart form data pour les uploads
-- **argon2-cffi + bcrypt** - Hachage des mots de passe (argon2id pour les nouveaux hashes, bcrypt conservé pour vérifier les anciens)
-- **argon2-cffi** - Implémentation d'argon2id utilisée pour le hachage des mots de passe
-- **bcrypt** - Conservé uniquement pour vérifier les anciens hashes, rehachés en argon2id à la connexion
-
-### Frontend
-- **Vue.js 3** - Framework JavaScript pour les interfaces utilisateur
-- **TypeScript** - Superset typé de JavaScript
-- **Vue Router** - Routeur officiel pour Vue.js
-- **Pinia** - Solution de gestion d'état pour Vue.js
-- **Tailwind CSS** - Framework CSS utilitaire
-- **Flowbite** - Composants UI open-source basés sur Tailwind
-- **Flowbite Vue** - Composants Vue.js basés sur Flowbite
-- **Leaflet** - Bibliothèque JavaScript pour les cartes interactives
-- **Leaflet Draw** - Outils de dessin interactifs pour les cartes Leaflet
-- **Heroicons Vue** - Icônes SVG élégantes
-- **Lucide Vue** - Icônes SVG légères
-- **Vite** - Environnement de développement rapide
-
-### DevOps & Déploiement
-- **Docker** - Plateforme de conteneurisation
-- **Docker Compose** - Outil pour définir et exécuter des applications multi-conteneurs
-- **Traefik** - Reverse proxy avec routage par chemin, en dev et en prod (TLS via Let's Encrypt en prod)
-- **Nginx** - Sert le build de production du frontend et le cache de tuiles de la carte
-- **MongoDB Atlas** - Service cloud MongoDB (externement hébergé)
-
-### Tests
-- **Pytest** - Framework de test pour Python (backend)
-- **pytest-cov** - Rapport de couverture pour pytest
-- **Vitest** - Framework de tests unitaires (frontend)
-- **Playwright** - Tests de bout en bout (Firefox, API simulée), exécutés en CI
-- **Codecov** - Suivi et rapport de couverture de code
-- **pip-audit / npm audit** - Analyse des vulnérabilités des dépendances en CI
 
 ---
 
@@ -166,7 +116,92 @@ Backend FastAPI + MongoDB (architecture en couches hexagonale), frontend Vue 3 +
 
 ---
 
-## 📡 API Routes
+## 🧱 Stack technique
+
+### Backend
+- **FastAPI** - Framework web Python moderne et rapide
+- **MongoDB** - Base de données NoSQL pour le stockage des données
+- **PyMongo** (API async) - Pilote Python pour MongoDB
+- **JWT** - Authentication par jetons web JSON
+- **Pydantic** - Validation de données et gestion des paramètres
+- **Python-Multipart** - Gestion du multipart form data pour les uploads
+- **argon2-cffi** - Implémentation d'argon2id utilisée pour le hachage des mots de passe
+- **bcrypt** - Conservé uniquement pour vérifier les anciens hashes, rehachés en argon2id à la connexion
+
+### Frontend
+- **Vue.js 3** - Framework JavaScript pour les interfaces utilisateur
+- **TypeScript** - Superset typé de JavaScript
+- **Vue Router** - Routeur officiel pour Vue.js
+- **Pinia** - Solution de gestion d'état pour Vue.js
+- **Tailwind CSS** - Framework CSS utilitaire
+- **Flowbite** - Composants UI open-source basés sur Tailwind
+- **Flowbite Vue** - Composants Vue.js basés sur Flowbite
+- **Leaflet** - Bibliothèque JavaScript pour les cartes interactives
+- **Leaflet Draw** - Outils de dessin interactifs pour les cartes Leaflet
+- **Heroicons Vue** - Icônes SVG élégantes
+- **Lucide Vue** - Icônes SVG légères
+- **Vite** - Environnement de développement rapide
+
+### DevOps & Déploiement
+- **Docker** - Plateforme de conteneurisation
+- **Docker Compose** - Outil pour définir et exécuter des applications multi-conteneurs
+- **Traefik** - Reverse proxy avec routage par chemin, en dev et en prod (TLS via Let's Encrypt en prod)
+- **Nginx** - Sert le build de production du frontend et le cache de tuiles de la carte
+- **MongoDB Atlas** - Service cloud MongoDB (externement hébergé)
+
+### Tests
+- **Pytest** - Framework de test pour Python (backend)
+- **pytest-cov** - Rapport de couverture pour pytest
+- **Vitest** - Framework de tests unitaires (frontend)
+- **Playwright** - Tests de bout en bout (Firefox, API simulée), exécutés en CI
+- **Codecov** - Suivi et rapport de couverture de code
+- **pip-audit / npm audit** - Analyse des vulnérabilités des dépendances en CI
+
+---
+
+## 🏗️ Architecture
+
+Backend FastAPI + MongoDB (architecture en couches hexagonale), frontend Vue 3 + TypeScript. Voir [docs/architecture.fr.md](docs/architecture.fr.md) pour la vue d'ensemble, [docs/architecture/backend_architecture.fr.md](docs/architecture/backend_architecture.fr.md) et [docs/architecture/frontend_architecture.fr.md](docs/architecture/frontend_architecture.fr.md) pour les détails d'implémentation, et [docs/adr/](docs/adr/) pour le registre des décisions d'architecture.
+
+---
+
+## 🚀 Démarrage
+
+> MongoDB **doit être accessible depuis l'extérieur** (par ex : MongoDB Atlas)
+
+### Pré-requis
+- Docker & Docker Compose installés
+- Node.js (pour développement frontend)
+- Une instance Traefik en cours d'exécution, rattachée au réseau Docker externe `traefik-public`, avec un entrypoint `web` sur le port 80 (voir [ADR-0004](docs/adr/0004-traefik-reverse-proxy-with-harmonized-dev-prod-routing.md))
+- `127.0.0.1 gc-tracker.marvinlerouge.local` dans `/etc/hosts`
+- Un fichier `.env` à la racine du projet, créé à partir de `.env.example`
+
+### Lancement en mode développement
+
+```bash
+# Construire et lancer les services
+docker compose up --build
+
+# Frontend : http://gc-tracker.marvinlerouge.local
+# API : http://gc-tracker.marvinlerouge.local/api (Swagger UI sur /api/docs)
+# Maildev (emails de dev) : http://localhost:1080
+```
+
+### Configuration
+
+Copiez `.env.example` en `.env` à la racine du projet et renseignez toutes les valeurs : le backend refuse de démarrer s'il manque une variable obligatoire (base de données, JWT, compte admin, SMTP, fournisseur d'altitude, limites d'upload). Les valeurs à remplacer par les vôtres sont :
+
+```env
+MONGODB_USER=your_mongodb_username
+MONGODB_PASSWORD=your_mongodb_password
+MONGODB_URI_TPL=mongodb+srv://[[MONGODB_USER]]:[[MONGODB_PASSWORD]]@cluster0.yourcluster.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+MONGODB_DB=your_database_name
+JWT_SECRET_KEY=your_jwt_secret_key
+```
+
+---
+
+## 📡 API
 
 ### Authentification (`/auth`)
 - `POST /auth/register` - Enregistrement d'un nouvel utilisateur
@@ -252,41 +287,7 @@ Backend FastAPI + MongoDB (architecture en couches hexagonale), frontend Vue 3 +
 
 ---
 
-## 🐳 Installation & Lancement
-
-> MongoDB **doit être accessible depuis l'extérieur** (par ex : MongoDB Atlas)
-
-### 📁 Pré-requis
-- Docker & Docker Compose installés
-- Node.js (pour développement frontend)
-- Une instance Traefik en cours d'exécution, rattachée au réseau Docker externe `traefik-public`, avec un entrypoint `web` sur le port 80 (voir [ADR-0004](docs/adr/0004-traefik-reverse-proxy-with-harmonized-dev-prod-routing.md))
-- `127.0.0.1 gc-tracker.marvinlerouge.local` dans `/etc/hosts`
-- Un fichier `.env` à la racine du projet, créé à partir de `.env.example`
-
-### ▶️ Lancement en mode développement
-
-```bash
-# Construire et lancer les services
-docker compose up --build
-
-# Frontend : http://gc-tracker.marvinlerouge.local
-# API : http://gc-tracker.marvinlerouge.local/api (Swagger UI sur /api/docs)
-# Maildev (emails de dev) : http://localhost:1080
-```
-
-### 🔧 Configuration
-
-Copiez `.env.example` en `.env` à la racine du projet et renseignez toutes les valeurs : le backend refuse de démarrer s'il manque une variable obligatoire (base de données, JWT, compte admin, SMTP, fournisseur d'altitude, limites d'upload). Les valeurs à remplacer par les vôtres sont :
-
-```env
-MONGODB_USER=your_mongodb_username
-MONGODB_PASSWORD=your_mongodb_password
-MONGODB_URI_TPL=mongodb+srv://[[MONGODB_USER]]:[[MONGODB_PASSWORD]]@cluster0.yourcluster.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
-MONGODB_DB=your_database_name
-JWT_SECRET_KEY=your_jwt_secret_key
-```
-
-### 🧪 Lancement des tests
+## 🧪 Tests
 
 ```bash
 # Tests unitaires backend
@@ -305,7 +306,7 @@ Les tests d'intégration backend (`backend/tests/integration/`) refusent toute b
 
 ---
 
-## 🔨 Build & Déploiement
+## 🐳 Déploiement
 
 ### Build avec date de commit
 
@@ -336,13 +337,13 @@ curl http://gc-tracker.marvinlerouge.local/api/version
 
 1. Développer et tester vos modifications
 2. Committer vos changements
-3. Lancer `./build.sh` pour mettre à jour la build date
+3. Lancer `./scripts/build.sh` pour mettre à jour la build date
 4. Tester l'application
 5. Push sur GitHub
 
 ---
 
-## 🗺️ Roadmap
+## 🗺️ Feuille de route
 
 Synthèse par priorité issue de la roadmap complète (voir [`docs/roadmap.fr.md`](docs/roadmap.fr.md) pour le détail, le contexte et les notes d'implémentation de chaque point).
 
@@ -385,7 +386,7 @@ Synthèse par priorité issue de la roadmap complète (voir [`docs/roadmap.fr.md
 
 ## ✅ Récemment terminé
 
-### 🔒 Durcissement sécurité
+### Durcissement sécurité
 
 Audit complet selon le référentiel OWASP Top 10:2025 / ASVS 5.0, tous les constats résolus (4 critiques, 7 moyens, 4 mineurs) - voir `git log` pour les PR individuelles.
 
@@ -405,7 +406,7 @@ Audit complet selon le référentiel OWASP Top 10:2025 / ASVS 5.0, tous les cons
 - ✅ `cleanup_old_logs` utilisait `print()` au lieu du logger configuré
 - ✅ Une restauration complète destructrice de la base (`drop_existing=True`) ne nécessitait rien de plus qu'un JWT admin valide (clé de confirmation à usage unique, même pattern que `db_cleanup`)
 
-### 🎨 Audit design frontend
+### Audit design frontend
 
 Mode sombre, plus 5 constats de cohérence/accessibilité, tous résolus - les conventions visuelles (rôles de couleur, typographie, composants) sont documentées dans [`docs/design-system.md`](docs/design-system.md).
 
@@ -416,7 +417,7 @@ Mode sombre, plus 5 constats de cohérence/accessibilité, tous résolus - les c
 - ✅ `console.log` de debug oubliés en code de production
 - ✅ Feedback de chargement incohérent (spinner vs texte simple) selon les pages - unifié dans un composant `LoadingIndicator` partagé
 
-### 📧 Migration de l'envoi d'emails (Brevo)
+### Migration de l'envoi d'emails (Brevo)
 
 La production était déjà configurée pour envoyer via Brevo plutôt que le `mailhog` de test ; le service mort résiduel et un doublon de `MAIL_FROM` ont été nettoyés, et la délivrabilité réelle a été confirmée de bout en bout.
 
@@ -428,7 +429,7 @@ La production était déjà configurée pour envoyer via Brevo plutôt que le `m
 
 ---
 
-## 🤝 Contribution
+## 🤝 Contribuer
 
 Les contributions sont les bienvenues ! Voir [CONTRIBUTING.fr.md](docs/i18n/fr/CONTRIBUTING.fr.md) pour l'installation locale, la convention de nommage des branches, la convention de commit et le style de code.
 
