@@ -13,7 +13,12 @@
       <!-- Fichier -->
       <div class="space-y-1">
         <label class="text-sm font-medium">Fichier</label>
-        <input type="file" accept=".gpx,.zip" @change="onPick" />
+        <input
+          type="file"
+          accept=".gpx,.zip"
+          class="file:mr-4 file:cursor-pointer file:bg-gray-800 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-white hover:file:bg-gray-700 dark:file:bg-gray-600 dark:hover:file:bg-gray-500"
+          @change="onPick"
+        />
         <p v-if="file" class="text-xs text-gray-500 dark:text-gray-400">
           {{ file.name }} — {{ (file.size / 1024).toFixed(0) }} Ko
         </p>

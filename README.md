@@ -134,8 +134,7 @@ The application enables passionate geocachers to:
 - **Vue Router** - Official router for Vue.js
 - **Pinia** - State management solution for Vue.js
 - **Tailwind CSS** - Utility-first CSS framework
-- **Flowbite** - Open-source UI components based on Tailwind
-- **Flowbite Vue** - Vue.js components based on Flowbite
+- **@tailwindcss/forms** - Official base styles for form fields
 - **Leaflet** - JavaScript library for interactive maps
 - **Leaflet Draw** - Interactive drawing tools for Leaflet maps
 - **Heroicons Vue** - Elegant SVG icons

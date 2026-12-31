@@ -560,3 +560,4 @@ To regenerate locally, run `npm run changelog`.
 - *(deploy)* Run one deploy at a time (CI-006)
 - *(docker)* Drop curl from the backend image
 - *(github)* Adopt the standard pull request template (CHORE-018)
+- *(frontend)* Replace flowbite with @tailwindcss/forms
