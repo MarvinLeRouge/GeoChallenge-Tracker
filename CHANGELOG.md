@@ -249,6 +249,9 @@ To regenerate locally, run `npm run changelog`.
 - *(deps)* Bump the minor-and-patch group across 1 directory with 22 updates
 - *(deps)* Bump the minor-and-patch group across 1 directory with 8 updates
 - *(deps)* Bump the actions group across 1 directory with 2 updates
+- *(deps)* Bump peter-evans/create-pull-request
+- *(deps)* Bump the minor-and-patch group across 1 directory with 8 updates
+- *(deps)* Bump the minor-and-patch group across 1 directory with 21 updates
 
 ### 🚜 Refactor
 
