@@ -661,6 +661,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] FIX-020 - Type the compact search aggregation pipeline (`_compact_lookups_and_project` return type, bbox pipeline), so mypy 2.5 no longer infers `list[object]` and the Dependabot update can pass
 - [x] DOCS-004 - Align the README introduction with the other portfolio projects (language menu, title, tagline, stack and quality badges, Concept)
 - [x] DOCS-005 - Align the README sections with the other portfolio projects (names, order, one pictogram per section)
+- [x] FIX-021 - Patch the vulnerable dev dependencies `glob`, `minimatch` and `semver` (lockfile update, `js-beautify` 2.1.0 accepts the fixed `glob` 15)
 
 ## Section 11 - Localization
 

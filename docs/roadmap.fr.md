@@ -662,6 +662,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] FIX-020 - Typer le pipeline d'agrégation de la recherche compacte (type de retour de `_compact_lookups_and_project`, pipeline bbox), pour que mypy 2.5 n'infère plus `list[object]` et que la mise à jour Dependabot passe
 - [x] DOCS-004 - Aligner l'introduction du README sur les autres projets du portfolio (menu de langue, titre, accroche, badges de stack et de qualité, Concept)
 - [x] DOCS-005 - Aligner les sections du README sur les autres projets du portfolio (noms, ordre, un pictogramme par section)
+- [x] FIX-021 - Corriger les dépendances de développement vulnérables `glob`, `minimatch` et `semver` (mise à jour du lockfile, `js-beautify` 2.1.0 accepte `glob` 15 corrigé)
 
 ## Section 11 - Localisation
 
