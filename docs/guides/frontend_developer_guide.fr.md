@@ -8,7 +8,7 @@
 
 - **Framework** : Vue.js 3
 - **Langage** : TypeScript
-- **Styling** : Tailwind CSS + Flowbite
+- **Styling** : Tailwind CSS + `@tailwindcss/forms`
 - **Cartographie** : Leaflet
 - **Build** : Vite
 - **Tests** : Vitest + Playwright
@@ -121,7 +121,7 @@ npm run test:e2e
 - **Vue 3** : Framework principal
 - **TypeScript** : Typage statique
 - **Tailwind CSS** : Styling utility-first
-- **Flowbite** : Composants UI
+- **@tailwindcss/forms** : styles de base des champs de formulaire
 - **Leaflet** : Cartographie interactive
 - **Pinia** : Gestion d'état
 - **Vue Router** : Routage

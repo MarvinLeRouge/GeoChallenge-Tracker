@@ -134,8 +134,7 @@ L'application permet aux géocacheurs passionnés de :
 - **Vue Router** - Routeur officiel pour Vue.js
 - **Pinia** - Solution de gestion d'état pour Vue.js
 - **Tailwind CSS** - Framework CSS utilitaire
-- **Flowbite** - Composants UI open-source basés sur Tailwind
-- **Flowbite Vue** - Composants Vue.js basés sur Flowbite
+- **@tailwindcss/forms** - Styles de base officiels pour les champs de formulaire
 - **Leaflet** - Bibliothèque JavaScript pour les cartes interactives
 - **Leaflet Draw** - Outils de dessin interactifs pour les cartes Leaflet
 - **Heroicons Vue** - Icônes SVG élégantes

@@ -1,8 +1,6 @@
 @import "tailwindcss";
 
-@plugin 'flowbite/plugin';
-
-@source '../../../../node_modules/flowbite/**/*.{js,ts}';
+@plugin '@tailwindcss/forms';
 
 @custom-variant dark (&:is(.dark *));
 

@@ -663,6 +663,7 @@ Le format de sortie normalisé attendu par l'endpoint d'upload de zones (`geo_ad
 - [x] DOCS-004 - Aligner l'introduction du README sur les autres projets du portfolio (menu de langue, titre, accroche, badges de stack et de qualité, Concept)
 - [x] DOCS-005 - Aligner les sections du README sur les autres projets du portfolio (noms, ordre, un pictogramme par section)
 - [x] FIX-021 - Corriger les dépendances de développement vulnérables `glob`, `minimatch` et `semver` (mise à jour du lockfile, `js-beautify` 2.1.0 accepte `glob` 15 corrigé)
+- [x] CHORE-020 - Remplacer flowbite par `@tailwindcss/forms` (seuls ses styles de champs de formulaire servaient, et flowbite 5 perd les couleurs des champs et le contour de focus sans l'un de ses thèmes)
 
 ## Section 11 - Localisation
 

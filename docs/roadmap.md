@@ -662,6 +662,7 @@ The normalized output format expected by the zone upload endpoint (`geo_admin_se
 - [x] DOCS-004 - Align the README introduction with the other portfolio projects (language menu, title, tagline, stack and quality badges, Concept)
 - [x] DOCS-005 - Align the README sections with the other portfolio projects (names, order, one pictogram per section)
 - [x] FIX-021 - Patch the vulnerable dev dependencies `glob`, `minimatch` and `semver` (lockfile update, `js-beautify` 2.1.0 accepts the fixed `glob` 15)
+- [x] CHORE-020 - Replace flowbite with `@tailwindcss/forms` (only its form field styles were used, and flowbite 5 loses the field colors and the focus ring without one of its themes)
 
 ## Section 11 - Localization
 
